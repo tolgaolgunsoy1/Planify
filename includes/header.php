@@ -1,5 +1,4 @@
 <?php
-// includes/header.php - Shared header for all pages
 require_once __DIR__ . '/../config.php';
 $current_page = basename($_SERVER['PHP_SELF'], '.php');
 ?>
@@ -16,7 +15,6 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
 <div class="app-layout <?php echo !isLoggedIn() ? 'no-sidebar' : ''; ?>">
 
     <?php if (isLoggedIn()): ?>
-    <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <a href="<?php echo APP_URL; ?>index.php" class="sidebar-logo" aria-label="Planify">
             <div class="board-icon" aria-hidden="true">
@@ -66,7 +64,6 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
     </aside>
     <?php endif; ?>
 
-    <!-- Top bar (login/register için) -->
     <?php if (!isLoggedIn()): ?>
     <header class="site-header">
         <div class="container">
@@ -87,7 +84,6 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
 
     <div class="main-content <?php echo !isLoggedIn() ? 'no-sidebar' : ''; ?>">
         <?php if (isLoggedIn()): ?>
-        <!-- Topbar -->
         <div class="topbar">
             <div class="topbar-left">
                 <button class="drawer-toggle" id="drawerToggle" aria-label="Menu">
@@ -100,7 +96,6 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
             <div class="topbar-right"></div>
         </div>
 
-        <!-- Mobile Drawer -->
         <div class="drawer-overlay" id="drawerOverlay"></div>
         <nav class="drawer" id="drawer">
             <div class="drawer-header">

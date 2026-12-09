@@ -1,5 +1,4 @@
 <?php
-// task_edit.php - Edit and Delete Task
 require_once __DIR__ . '/config.php';
 
 if (!isLoggedIn()) {

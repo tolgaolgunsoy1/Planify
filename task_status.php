@@ -1,5 +1,4 @@
 <?php
-// task_status.php - Quick Task Status Update (To Do -> Doing -> Done)
 require_once __DIR__ . '/config.php';
 
 if (!isLoggedIn()) {

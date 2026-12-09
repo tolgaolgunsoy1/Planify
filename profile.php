@@ -1,5 +1,4 @@
 <?php
-// profile.php - User Profile and Image Upload
 require_once __DIR__ . '/config.php';
 
 if (!isLoggedIn()) {
@@ -19,7 +18,6 @@ if (!$user) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Remove photo action
     if (isset($_POST['action']) && $_POST['action'] === 'remove_photo') {
         if (!empty($user['profile_image']) && file_exists(UPLOAD_DIR . $user['profile_image'])) {
             @unlink(UPLOAD_DIR . $user['profile_image']);

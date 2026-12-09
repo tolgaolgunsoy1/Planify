@@ -1,5 +1,4 @@
 ﻿<?php
-// admin.php - Admin Panel
 require_once __DIR__ . '/config.php';
 
 if (!isLoggedIn()) {
@@ -12,7 +11,6 @@ if (!isAdmin()) {
     redirect(APP_URL . 'index.php');
 }
 
-// Delete user
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_user') {
     $del_uid = (int)($_POST['user_id'] ?? 0);
     if ($del_uid > 0 && $del_uid !== (int)$_SESSION['user_id']) {
@@ -21,14 +19,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     }
     redirect(APP_URL . 'admin.php');
 }
-// 1. General Statistics
+
 $userCount = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
 $projectCount = $pdo->query("SELECT COUNT(*) FROM projects")->fetchColumn();
 $taskCount = $pdo->query("SELECT COUNT(*) FROM tasks")->fetchColumn();
 $doneCount = $pdo->query("SELECT COUNT(*) FROM tasks WHERE status = 'done'")->fetchColumn();
 $overdueCount = $pdo->query("SELECT COUNT(*) FROM tasks WHERE due_date < CURDATE() AND status != 'done'")->fetchColumn();
 
-// 2. User List and Statistics
 $users = $pdo->query("
     SELECT u.*,
            (SELECT COUNT(*) FROM projects p WHERE p.user_id = u.id) as total_projects,
@@ -37,7 +34,6 @@ $users = $pdo->query("
     ORDER BY u.created_at DESC
 ")->fetchAll();
 
-// 3. Latest Tasks (All System)
 $latestTasks = $pdo->query("
     SELECT t.*, p.title as project_title, u.username as owner_username
     FROM tasks t
@@ -61,7 +57,6 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<!-- Statistics Cards -->
 <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 2rem;">
     <div class="card-panel" style="margin-bottom: 0; text-align: center;">
         <div style="font-size: 2rem; font-weight: 800; color: #ffffff;"><?php echo $userCount; ?></div>
@@ -85,7 +80,6 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<!-- Users Table -->
 <div class="card-panel">
     <h2 style="font-size: 1.25rem; font-weight: 700; color: rgba(255,255,255,0.8); margin-bottom: 1rem;">Registered Users</h2>
     <div class="table-responsive">
@@ -143,7 +137,6 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<!-- Latest Tasks Table -->
 <div class="card-panel">
     <h2 style="font-size: 1.25rem; font-weight: 700; color: rgba(255,255,255,0.8); margin-bottom: 1rem;">Latest Tasks in System</h2>
     <div class="table-responsive">
@@ -194,7 +187,6 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<!-- User Delete Confirm Modal -->
 <div class="modal-overlay" id="userDeleteModal">
     <div class="modal-card" style="max-width:420px;">
         <div class="modal-header" style="background:#7f1d1d;">

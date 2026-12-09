@@ -1,5 +1,4 @@
 <?php
-// includes/footer.php - Shared footer for all pages
 ?>
             </div>
         </main>

@@ -1,5 +1,4 @@
 <?php
-// project_edit.php - Edit and Delete Project
 require_once __DIR__ . '/config.php';
 
 if (!isLoggedIn()) {

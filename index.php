@@ -1,8 +1,6 @@
 ﻿<?php
-// index.php - Planify Task Board (Kanban)
 require_once __DIR__ . '/config.php';
 
-// Redirect visitors to login page
 if (!isLoggedIn()) {
     redirect(APP_URL . 'login.php');
 }
@@ -10,7 +8,6 @@ if (!isLoggedIn()) {
 $user_id = (int)$_SESSION['user_id'];
 $is_admin = isAdmin();
 
-// 1. Fetch projects accessible to user (for filter dropdown)
 if ($is_admin) {
     $projStmt = $pdo->query("SELECT p.id, p.title, u.username as owner FROM projects p JOIN users u ON p.user_id = u.id ORDER BY p.title ASC");
 } else {
@@ -19,10 +16,8 @@ if ($is_admin) {
 }
 $user_projects = $projStmt->fetchAll();
 
-// 2. Project filter parameter (GET ?project_id=X)
 $selected_project_id = isset($_GET['project_id']) && is_numeric($_GET['project_id']) ? (int)$_GET['project_id'] : 0;
 
-// 3. Fetch tasks (grouped by status)
 $sql = "
     SELECT t.*, p.title as project_title, p.user_id as project_owner_id, u.username as project_owner
     FROM tasks t
@@ -48,7 +43,6 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $all_tasks = $stmt->fetchAll();
 
-// Split tasks into 3 columns (To Do, Doing, Done)
 $columns = [
     'to_do' => [],
     'doing' => [],
@@ -64,8 +58,6 @@ foreach ($all_tasks as $task) {
         $status = 'to_do';
     }
     
-    // Signature Feature: Overdue task highlight
-    // Tasks whose due date passed and are not Done
     $is_overdue = false;
     if (!empty($task['due_date']) && $task['due_date'] < $today && $status !== 'done') {
         $is_overdue = true;
@@ -80,7 +72,6 @@ $page_title = 'Task Board';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<!-- Top Header & Actions -->
 <div class="page-header">
     <div>
         <h1 class="page-title">Task Board</h1>
@@ -108,7 +99,6 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<!-- Project Filter Bar (Signature Feature) -->
 <div class="filter-bar">
     <form action="<?php echo APP_URL; ?>index.php" method="GET" class="filter-form" id="projectFilterForm">
         <label for="projectFilterSelect" class="filter-label">
@@ -144,8 +134,7 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 <?php else: ?>
 
-<!-- Kanban Task Board (Flexbox 3-Column Layout) -->
-</div><!-- close container -->
+</div>
 <div class="board-wrapper">
 <div class="container">
 
@@ -167,7 +156,6 @@ require_once __DIR__ . '/includes/header.php';
 
 <div class="board-columns">
 
-    <!-- Column 1: To Do -->
     <div class="board-column col-todo tab-active">
         <div class="column-header">
             <div class="column-title">
@@ -188,7 +176,6 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <!-- Column 2: Doing -->
     <div class="board-column col-doing">
         <div class="column-header">
             <div class="column-title">
@@ -209,7 +196,6 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <!-- Column 3: Done -->
     <div class="board-column col-done">
         <div class="column-header">
             <div class="column-title">
@@ -254,7 +240,6 @@ require_once __DIR__ . '/includes/header.php';
 
 <?php endif; ?>
 
-<!-- Modal: Add New Task (DOM Interaction) -->
 <div class="modal-overlay" id="addTaskModal">
     <div class="modal-card">
         <div class="modal-header">
@@ -326,9 +311,6 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <?php
-/**
- * Helper card render function
- */
 function renderTaskCard($task) {
     $currentUri = htmlspecialchars($_SERVER['REQUEST_URI']);
     $isOverdue = $task['is_overdue'];
@@ -367,7 +349,6 @@ function renderTaskCard($task) {
                 <?php endif; ?>
             </div>
 
-            <!-- Quick status move buttons (To Do / Doing / Done) -->
             <div class="task-quick-move">
                 <?php if ($status !== 'to_do'): ?>
                     <form action="<?php echo APP_URL; ?>task_status.php" method="POST" style="display:inline;">

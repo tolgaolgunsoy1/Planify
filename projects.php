@@ -1,5 +1,4 @@
 <?php
-// projects.php - Project List and Add New Project (CRUD)
 require_once __DIR__ . '/config.php';
 
 if (!isLoggedIn()) {
@@ -189,7 +188,6 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<!-- Delete Confirm Modal -->
 <div class="modal-overlay" id="deleteConfirmModal">
     <div class="modal-card" style="max-width: 420px;">
         <div class="modal-header" style="background:#7f1d1d;">

@@ -1,5 +1,4 @@
 <?php
-// task_add.php - Add New Task (POST Handler)
 require_once __DIR__ . '/config.php';
 
 if (!isLoggedIn()) {
@@ -48,7 +47,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $due_time = null;
     }
 
-    // Check if due_time column exists
     try {
         $hasTime = $pdo->query("SHOW COLUMNS FROM tasks LIKE 'due_time'")->rowCount() > 0;
     } catch (Exception $e) {

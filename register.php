@@ -1,5 +1,4 @@
 <?php
-// register.php - User Registration Page
 require_once __DIR__ . '/config.php';
 
 if (isLoggedIn()) {

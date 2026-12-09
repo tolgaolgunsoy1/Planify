@@ -1,20 +1,7 @@
-﻿/**
- * Planify - Vanilla JavaScript
- * IMS207 / IMS301 Web Design and Internet Programming
- * 
- * Features:
- * 1. Client-side Form Validation (Task & Project Forms)
- * 2. DOM Interaction: Modal Window Show/Hide
- * 3. DOM Interaction: Live Character Counter
- * 4. Mobile Navigation Menu (Hamburger Toggle)
- * 5. Dynamic Filtering and Flash Auto-Close
- */
-
 document.addEventListener('invalid', function (e) {
     e.target.setCustomValidity('Please fill out this field.');
 }, true);
 
-// Göz ikonu aç/kapat (SVG toggle)
 document.querySelectorAll('.toggle-eye').forEach(btn => {
     btn.addEventListener('click', () => {
         const input = document.getElementById(btn.dataset.target);
@@ -40,7 +27,6 @@ function setIconState(iconId, state) {
     el.style.fontWeight = '700';
 }
 
-// Confirm password match
 document.addEventListener('input', function (e) {
     if (e.target && (e.target.id === 'password' || e.target.id === 'password_confirm')) {
         const p = document.getElementById('password');
@@ -69,7 +55,6 @@ document.addEventListener('input', function (e) {
     }
 });
 
-// Username validation
 document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'username') {
         const v = e.target.value;
@@ -110,7 +95,6 @@ document.addEventListener('input', function (e) {
     }
 });
 
-// Email validation
 document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'email') {
         const v = e.target.value;
@@ -144,38 +128,32 @@ document.addEventListener('input', function (e) {
     }
 });
 
-// Registration form validation
 function validateRegistrationForm() {
     const submitBtn = document.getElementById('submitBtn');
     if (!submitBtn) return;
-    
+
     const username = document.getElementById('username');
     const email = document.getElementById('email');
     const password = document.getElementById('password');
     const passwordConfirm = document.getElementById('password_confirm');
-    
+
     if (!username || !email || !password || !passwordConfirm) return;
-    
-    // Check username
-    const isUsernameValid = username.value.length >= 3 && 
-                           username.value.length <= 50 && 
+
+    const isUsernameValid = username.value.length >= 3 &&
+                           username.value.length <= 50 &&
                            /^[a-zA-Z0-9_]+$/.test(username.value);
-    
-    // Check email
+
     const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value);
-    
-    // Check password rules
+
     const pwd = password.value;
-    const isPasswordValid = pwd.length >= 12 && 
-                           /[A-Z]/.test(pwd) && 
-                           /[a-z]/.test(pwd) && 
-                           /[0-9]/.test(pwd) && 
+    const isPasswordValid = pwd.length >= 12 &&
+                           /[A-Z]/.test(pwd) &&
+                           /[a-z]/.test(pwd) &&
+                           /[0-9]/.test(pwd) &&
                            /[^A-Za-z0-9]/.test(pwd);
-    
-    // Check password match
+
     const isPasswordMatch = password.value === passwordConfirm.value && passwordConfirm.value.length > 0;
-    
-    // Enable or disable submit button
+
     if (isUsernameValid && isEmailValid && isPasswordValid && isPasswordMatch) {
         submitBtn.disabled = false;
         submitBtn.style.opacity = '1';
@@ -186,7 +164,7 @@ function validateRegistrationForm() {
         submitBtn.style.cursor = 'not-allowed';
     }
 }
-// Şifre kuralları yeşile dönsün + strength bar
+
 const pw = document.getElementById('password');
 if (pw) {
     const checks = {
@@ -220,8 +198,8 @@ if (pw) {
         validateRegistrationForm();
     });
 }
+
 document.addEventListener('DOMContentLoaded', function () {
-    // Play sound if task moved to Done
     const flashEl = document.querySelector('.flash.done');
     if (flashEl) {
         try {
@@ -251,9 +229,6 @@ document.addEventListener('DOMContentLoaded', function () {
     initSidebarAdd();
 });
 
-/**
- * 1. Mobile Menu Toggle
- */
 function initMobileNav() {
     const toggleBtn = document.getElementById('menuToggle');
     const nav = document.getElementById('mainNav');
@@ -265,11 +240,7 @@ function initMobileNav() {
     }
 }
 
-/**
- * 2. Modal Window Management (DOM Interaction)
- */
 function initModals() {
-    // Modal open buttons (data-modal-target="#modalId")
     const openButtons = document.querySelectorAll('[data-modal-target]');
     openButtons.forEach(btn => {
         btn.addEventListener('click', function (e) {
@@ -278,7 +249,6 @@ function initModals() {
             const modal = document.querySelector(targetId);
             if (modal) {
                 modal.classList.add('is-active');
-                // Focus first input field
                 const firstInput = modal.querySelector('input:not([type="hidden"]), textarea, select');
                 if (firstInput) {
                     firstInput.focus();
@@ -287,7 +257,6 @@ function initModals() {
         });
     });
 
-    // Modal close buttons
     const closeButtons = document.querySelectorAll('[data-modal-close]');
     closeButtons.forEach(btn => {
         btn.addEventListener('click', function () {
@@ -298,7 +267,6 @@ function initModals() {
         });
     });
 
-    // Close on overlay click
     const modals = document.querySelectorAll('.modal-overlay');
     modals.forEach(modal => {
         modal.addEventListener('click', function (e) {
@@ -308,7 +276,6 @@ function initModals() {
         });
     });
 
-    // Close with ESC key
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             modals.forEach(m => m.classList.remove('is-active'));
@@ -316,15 +283,12 @@ function initModals() {
     });
 }
 
-/**
- * 3. Live Character Counter (DOM Interaction)
- */
 function initCharCounters() {
     const textareas = document.querySelectorAll('textarea[maxlength]');
     textareas.forEach(textarea => {
         const maxLen = textarea.getAttribute('maxlength');
         const counterSpan = textarea.parentElement.querySelector('.char-counter');
-        
+
         if (counterSpan) {
             const updateCount = () => {
                 const currentLen = textarea.value.length;
@@ -335,25 +299,19 @@ function initCharCounters() {
                     counterSpan.style.color = '';
                 }
             };
-            
-            // Initial value
+
             updateCount();
             textarea.addEventListener('input', updateCount);
         }
     });
 }
 
-/**
- * 4. Client-side Form Validation
- */
 function initFormValidation() {
-    // Task Add / Edit Form
     const taskForms = document.querySelectorAll('.js-validate-task');
     taskForms.forEach(form => {
         form.addEventListener('submit', function (e) {
             let isValid = true;
-            
-            // Title validation
+
             const titleInput = form.querySelector('[name="title"]');
             const titleError = form.querySelector('.js-error-title');
             if (titleInput) {
@@ -369,7 +327,6 @@ function initFormValidation() {
                 }
             }
 
-            // Project selection validation (if exists)
             const projectSelect = form.querySelector('[name="project_id"]');
             const projectError = form.querySelector('.js-error-project');
             if (projectSelect) {
@@ -381,7 +338,6 @@ function initFormValidation() {
                 }
             }
 
-            // Due date validation (if date selected, check format)
             const dueInput = form.querySelector('[name="due_date"]');
             const dueError = form.querySelector('.js-error-due');
             if (dueInput && dueInput.value) {
@@ -400,7 +356,6 @@ function initFormValidation() {
         });
     });
 
-    // Project Add / Edit Form
     const projectForms = document.querySelectorAll('.js-validate-project');
     projectForms.forEach(form => {
         form.addEventListener('submit', function (e) {
@@ -427,17 +382,16 @@ function initFormValidation() {
         });
     });
 
-    // Profile Image Upload Form (Client-side file size and extension check)
     const profileForm = document.querySelector('.js-validate-profile');
     if (profileForm) {
         const fileInput = profileForm.querySelector('input[type="file"][name="profile_image"]');
         const fileError = profileForm.querySelector('.js-error-file');
-        
+
         if (fileInput) {
             fileInput.addEventListener('change', function () {
                 if (this.files && this.files[0]) {
                     const file = this.files[0];
-                    const maxSizeBytes = 1048576; // 1 MB
+                    const maxSizeBytes = 1048576;
                     const allowedExts = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
                     if (file.size > maxSizeBytes) {
@@ -454,7 +408,6 @@ function initFormValidation() {
 
                     clearError(this, fileError);
 
-                    // Image preview (optional)
                     const reader = new FileReader();
                     reader.onload = function (e) {
                         const previewImg = document.getElementById('avatarPreview');
@@ -489,9 +442,6 @@ function clearError(inputElement, errorElement) {
     }
 }
 
-/**
- * 5. Project Filter (Auto-submit on change)
- */
 function initQuickFilter() {
     const filterSelect = document.getElementById('projectFilterSelect');
     if (filterSelect) {
@@ -501,9 +451,6 @@ function initQuickFilter() {
     }
 }
 
-/**
- * 6. Sidebar Add Button
- */
 function initSidebarAdd() {
     const btn = document.getElementById('sidebarAddBtn');
     const menu = document.getElementById('sidebarAddMenu');
@@ -524,7 +471,6 @@ function initSidebarAdd() {
         const modal = document.getElementById('addTaskModal');
         if (modal) {
             modal.classList.add('is-active');
-            // Clean URL so refresh doesn't reopen modal
             params.delete('open');
             const newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
             history.replaceState(null, '', newUrl);

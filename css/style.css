@@ -1,24 +1,4 @@
-﻿/* ==========================================================================
-   Planify - Task Board CSS v2
-   IMS207 / IMS301 Web Design and Internet Programming
-   
-   Brand Guidelines:
-   - Primary: #1f3864 (Professional Deep Navy Blue)
-   - Primary Light: #2c4d87
-   - Primary Dark: #152745
-   - Background: #fafafa
-   - Card Background: #ffffff
-   - Text Primary: #1e293b
-   - Text Muted: #64748b
-   - Border Color: #e2e8f0
-   - Accent Warning/Overdue: #e74c3c (Red)
-   - Accent Highlight: #e67e22 (Orange)
-   - Accent Success: #10b981 (Green)
-   - Accent Info: #3b82f6 (Blue)
-   ========================================================================== */
-
-/* 1. Reset & Global Styles */
-*, *::before, *::after {
+﻿*, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -57,7 +37,6 @@ a:hover {
     color: #2c4d87;
 }
 
-/* 2. Container & Layout */
 .container {
     width: 100%;
     max-width: 1200px;
@@ -65,7 +44,6 @@ a:hover {
     padding: 0 2rem;
 }
 
-/* App Layout - Sidebar */
 .app-layout {
     display: flex;
     min-height: 100vh;
@@ -228,7 +206,6 @@ a:hover {
     min-height: 0;
 }
 
-/* Topbar */
 .topbar {
     background: #0f172a;
     border-bottom: 1px solid #1e293b;
@@ -301,7 +278,6 @@ a:hover {
 
 .drawer-toggle:hover { background: rgba(255,255,255,0.1); color: #fff; }
 
-/* Drawer */
 .drawer {
     position: fixed;
     top: 0;
@@ -390,7 +366,6 @@ a:hover {
     padding-left: calc(1.25rem - 3px);
 }
 
-/* 3. Header & Navigation (Semantic) */
 .site-header {
     background: #0f172a;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -457,7 +432,6 @@ a:hover {
     display: block;
 }
 
-/* CSS Board Icon Logo */
 .board-icon {
     position: relative;
     display: flex;
@@ -518,7 +492,6 @@ a:hover {
     transform: rotate(42deg) translate(-1px, -1px);
 }
 
-/* Auth links (Login / Register) in header */
 .auth-links {
     display: flex;
     align-items: center;
@@ -656,7 +629,6 @@ a:hover {
     flex-shrink: 0;
 }
 
-/* 4. Main Content & Footer (Semantic) */
 .site-main {
     flex: 1;
     padding: 2rem 0 3rem;
@@ -677,7 +649,6 @@ a:hover {
 .site-footer a { color: #93c5fd; }
 .site-footer a:hover { color: #ffffff; }
 
-/* 5. Flash Alerts & Messages */
 .flash {
     padding: 0.85rem 1.25rem;
     border-radius: 6px;
@@ -725,7 +696,6 @@ a:hover {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* 6. Page Headers & Action Bars */
 .page-header {
     display: flex;
     align-items: center;
@@ -756,7 +726,6 @@ a:hover {
     flex-wrap: wrap;
 }
 
-/* 7. Buttons & Badges */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -889,7 +858,6 @@ a:hover {
     color: #047857;
 }
 
-/* 8. Filter Bar (Filter by Project) */
 .filter-bar {
     background-color: #1e293b;
     padding: 1rem 1.25rem;
@@ -934,10 +902,8 @@ a:hover {
     background-color: #ffffff;
 }
 
-/* Mobile board tabs - hidden on desktop */
 .board-tabs { display: none; }
 
-/* 9. Task Board (Kanban Columns - Flexbox) */
 .board-wrapper {
     width: 100%;
 }
@@ -998,7 +964,6 @@ a:hover {
     min-height: 80px;
 }
 
-/* 10. Task Card & Signature Overdue Highlight */
 .task-card {
     background-color: #1e293b;
     border-radius: 8px;
@@ -1025,7 +990,6 @@ a:hover {
     border-left-color: #10b981;
 }
 
-/* Signature Feature: Overdue Task Highlight */
 .task-card.is-overdue {
     background-color: #fff5f5 !important;
     border: 1px solid #fecaca !important;
@@ -1114,7 +1078,6 @@ a:hover {
     border: 1px solid rgba(255,255,255,0.08);
 }
 
-/* 11. Projects & General Cards */
 .grid-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -1161,7 +1124,6 @@ a:hover {
     border-top: 1px solid rgba(255,255,255,0.08);
 }
 
-/* 12. Forms & Panels */
 .card-panel {
     background-color: #1e293b;
     border: 1px solid rgba(255,255,255,0.08);
@@ -1232,7 +1194,6 @@ textarea.form-control {
     margin-top: 1.5rem;
 }
 
-/* Auth Pages (Login/Register Card) */
 .auth-container {
     max-width: 440px;
     margin: 2rem auto;
@@ -1270,7 +1231,6 @@ textarea.form-control {
     font-weight: 600;
 }
 
-/* Password Field Wrapper */
 .password-wrap {
     position: relative;
 }
@@ -1311,7 +1271,6 @@ textarea.form-control {
     transform: none;
 }
 
-/* Register form enhancements */
 .btn-register {
     width: 100%;
     padding: 0.75rem;
@@ -1391,7 +1350,6 @@ textarea.form-control {
     left: 3px;
 }
 
-/* 13. Modal Dialog (JavaScript DOM Interaction) */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -1459,7 +1417,6 @@ textarea.form-control {
     padding: 1.5rem;
 }
 
-/* 14. Profile & Upload Preview */
 .profile-layout {
     display: grid;
     grid-template-columns: 260px 1fr;
@@ -1484,7 +1441,6 @@ textarea.form-control {
     background-color: #fafafa;
 }
 
-/* 15. Tables (Admin & Listing) */
 .table-responsive {
     overflow-x: auto;
     background-color: #1e293b;
@@ -1518,7 +1474,6 @@ textarea.form-control {
     background-color: rgba(255,255,255,0.04);
 }
 
-/* Tablet (769px - 1024px) */
 @media (max-width: 1024px) and (min-width: 769px) {
     .container { padding: 0 1.25rem; }
     .grid-cards { grid-template-columns: repeat(2, 1fr); }
@@ -1529,7 +1484,6 @@ textarea.form-control {
     .filter-select { min-width: 160px; }
 }
 
-/* Mobile (max 768px) */
 @media (max-width: 768px) {
     .main-content.no-sidebar { margin-left: 0 !important; width: 100% !important; }
     .sidebar { display: none; }
@@ -1542,31 +1496,25 @@ textarea.form-control {
     .topbar-title { font-size: 0.95rem; }
     .topbar { padding: 0 0.75rem; }
 
-    /* Auth */
     .auth-container { margin: 1rem auto; padding: 0 1rem; max-width: 100%; }
     .auth-card { padding: 1.5rem 1.25rem; }
     .auth-title { font-size: 1.3rem; }
     .btn-register, .auth-card .btn { width: 100%; padding: 0.85rem; font-size: 1rem; }
 
-    /* Forms */
     .form-control { font-size: 16px; padding: 0.75rem 0.85rem; }
     .card-panel { padding: 1rem; }
     .profile-layout { grid-template-columns: 1fr; }
 
-    /* Grid */
     .grid-cards { grid-template-columns: 1fr; gap: 1rem; }
 
-    /* Page header */
     .page-header { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
     .page-actions { width: 100%; }
     .page-actions .btn { width: 100%; justify-content: center; }
 
-    /* Filter bar */
     .filter-bar { flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 0.875rem; }
     .filter-form { flex-direction: column; align-items: stretch; }
     .filter-select { width: 100%; min-width: unset; }
 
-    /* Kanban board tabs */
     .board-tabs {
         display: flex;
         border-bottom: 2px solid rgba(255,255,255,0.15);
@@ -1597,26 +1545,21 @@ textarea.form-control {
     .board-column { width: 100%; display: none; border-radius: 8px; }
     .board-column.tab-active { display: flex; }
 
-    /* Task card */
     .task-meta { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
     .task-quick-move { flex-wrap: wrap; gap: 0.25rem; }
     .task-card { padding: 0.875rem; }
 
-    /* Modal */
     .modal-overlay { padding: 0.75rem; align-items: flex-end; }
     .modal-card { max-width: 100%; border-radius: 12px 12px 0 0; }
     .modal-body { padding: 1.25rem; }
     [style*="grid-template-columns: 1fr 1fr 1fr"] { display: grid !important; grid-template-columns: 1fr !important; }
 
-    /* Table */
     .data-table th, .data-table td { padding: 0.6rem 0.75rem; font-size: 0.78rem; }
     .table-responsive { border-radius: 6px; }
 
-    /* Buttons */
     .btn { font-size: 0.85rem; }
     .btn-sm { font-size: 0.75rem; padding: 0.3rem 0.55rem; }
 
-    /* Nav */
     .menu-toggle { display: flex; }
     .header-inner { position: relative; }
     .user-name { display: none; }
