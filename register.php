@@ -113,7 +113,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="input-icon-wrap">
                     <input type="text" id="username" name="username" class="form-control"
                            value="<?php echo sanitize($username); ?>" required autofocus minlength="3" maxlength="50"
-                           placeholder="e.g. john_doe">
+                           placeholder="e.g. tolga_olgunsoy">
                     <span class="input-status" id="usernameIcon"></span>
                 </div>
                 <div id="usernameValidation" class="field-hint"></div>
@@ -123,7 +123,7 @@ require_once __DIR__ . '/includes/header.php';
                 <label for="email" class="form-label">Email Address</label>
                 <div class="input-icon-wrap">
                     <input type="email" id="email" name="email" class="form-control"
-                           value="<?php echo sanitize($email); ?>" required placeholder="you@example.com">
+                           value="<?php echo sanitize($email); ?>" required placeholder="you@planify.com">
                     <span class="input-status" id="emailIcon"></span>
                 </div>
                 <div id="emailValidation" class="field-hint"></div>

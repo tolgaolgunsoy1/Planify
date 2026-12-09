@@ -11,6 +11,19 @@ $user_id = (int)$_SESSION['user_id'];
 $is_admin = isAdmin();
 $errors = [];
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete_project') {
+    $del_id = (int)($_POST['id'] ?? 0);
+    if ($del_id > 0) {
+        $chk = $pdo->prepare($is_admin ? "SELECT id FROM projects WHERE id=:id" : "SELECT id FROM projects WHERE id=:id AND user_id=:uid");
+        $chk->execute($is_admin ? [':id'=>$del_id] : [':id'=>$del_id,':uid'=>$user_id]);
+        if ($chk->fetch()) {
+            $pdo->prepare("DELETE FROM projects WHERE id=:id")->execute([':id'=>$del_id]);
+            setFlash('Project deleted.', 'success');
+        }
+    }
+    redirect(APP_URL . 'projects.php?deleted=1');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create_project') {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
@@ -87,14 +100,16 @@ require_once __DIR__ . '/includes/header.php';
 <?php if (empty($projects)): ?>
     <div class="empty-state">
         <p>You have no projects yet. Create a project first to start adding tasks.</p>
-        <button class="btn btn-primary btn-sm" style="margin-top: 1rem;" data-modal-target="#newProjectModal">
-            Create Your First Project
-        </button>
     </div>
 <?php else: ?>
     <div class="grid-cards">
         <?php foreach ($projects as $proj): ?>
-            <div class="project-card">
+            <?php
+                $total = (int)$proj['total_tasks'];
+                $done  = (int)$proj['completed_tasks'];
+                $pct   = $total > 0 ? round($done / $total * 100) : 0;
+            ?>
+            <div class="project-card" onclick="window.location='<?php echo APP_URL; ?>index.php?project_id=<?php echo $proj['id']; ?>'" style="cursor:pointer;">
                 <div>
                     <div class="project-card-header">
                         <h2 class="project-title"><?php echo sanitize($proj['title']); ?></h2>
@@ -102,28 +117,33 @@ require_once __DIR__ . '/includes/header.php';
                             <span class="badge badge-sm badge-admin"><?php echo sanitize($proj['owner_username']); ?></span>
                         <?php endif; ?>
                     </div>
-                    <p class="task-description" style="margin-top: 0.5rem;">
-                        <?php echo !empty($proj['description']) ? nl2br(sanitize($proj['description'])) : '<em>No description provided.</em>'; ?>
+                    <p class="task-description" style="margin-top: 0.5rem; color: rgba(255,255,255,0.5);">
+                        <?php echo !empty($proj['description']) ? nl2br(sanitize($proj['description'])) : '<em style="color:rgba(255,255,255,0.25)">No description.</em>'; ?>
                     </p>
                 </div>
 
                 <div>
                     <div class="project-stats">
-                        <span><strong><?php echo (int)$proj['total_tasks']; ?></strong> Tasks</span>
+                        <span><strong><?php echo $total; ?></strong> Tasks</span>
                         <span>•</span>
-                        <span><strong><?php echo (int)$proj['completed_tasks']; ?></strong> Completed</span>
+                        <span><strong><?php echo $done; ?></strong> Done</span>
+                        <span>•</span>
+                        <span style="color: #10b981;"><strong><?php echo $pct; ?>%</strong></span>
                     </div>
-
+                    <div style="margin-top: 0.5rem; height: 4px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow:hidden;">
+                        <div style="height:100%; width:<?php echo $pct; ?>%; background: #10b981; border-radius:4px; transition: width 0.3s;"></div>
+                    </div>
                     <div class="form-actions" style="margin-top: 1rem; justify-content: space-between;">
-                        <a href="<?php echo APP_URL; ?>index.php?project_id=<?php echo $proj['id']; ?>" class="btn btn-secondary btn-sm">
-                            View Tasks
+                        <a href="<?php echo APP_URL; ?>index.php?project_id=<?php echo $proj['id']; ?>&open=task" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Task
                         </a>
-                        <div style="display: flex; gap: 0.4rem;">
-                            <a href="<?php echo APP_URL; ?>project_edit.php?id=<?php echo $proj['id']; ?>" class="btn btn-secondary btn-sm">Edit</a>
-                            <form action="<?php echo APP_URL; ?>project_edit.php" method="POST" style="display:inline;" onsubmit="return confirm('Delete this project and ALL its tasks?');">
+                        <div style="display:flex; gap:0.4rem;">
+                            <a href="<?php echo APP_URL; ?>project_edit.php?id=<?php echo $proj['id']; ?>" class="btn btn-secondary btn-sm" onclick="event.stopPropagation()">Edit</a>
+                            <form action="<?php echo APP_URL; ?>projects.php" method="POST" style="display:inline;" onsubmit="event.stopPropagation();" id="delForm<?php echo $proj['id']; ?>">
                                 <input type="hidden" name="id" value="<?php echo $proj['id']; ?>">
-                                <input type="hidden" name="action" value="delete">
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                <input type="hidden" name="action" value="delete_project">
+                                <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation(); confirmDelete(<?php echo $proj['id']; ?>, '<?php echo addslashes(sanitize($proj['title'])); ?>')">Delete</button>
                             </form>
                         </div>
                     </div>
@@ -168,5 +188,42 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 </div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteConfirmModal">
+    <div class="modal-card" style="max-width: 420px;">
+        <div class="modal-header" style="background:#7f1d1d;">
+            <h3 class="modal-title">Delete Project</h3>
+            <button class="modal-close" onclick="document.getElementById('deleteConfirmModal').classList.remove('is-active')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p style="color:rgba(255,255,255,0.85); margin-bottom:1.25rem;">Are you sure you want to delete <strong id="deleteProjectName"></strong>? This will also delete all its tasks. This action cannot be undone.</p>
+            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.85rem; color:rgba(255,255,255,0.5); cursor:pointer;">
+                <input type="checkbox" id="dontAskAgain" style="width:16px;height:16px;cursor:pointer;"> Don't ask me again
+            </label>
+            <div class="form-actions" style="justify-content:flex-end; margin-top:1.25rem;">
+                <button class="btn btn-secondary" onclick="document.getElementById('deleteConfirmModal').classList.remove('is-active')">Cancel</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(id, name) {
+    if (localStorage.getItem('skipDeleteConfirm') === '1') {
+        document.getElementById('delForm' + id).submit();
+        return;
+    }
+    document.getElementById('deleteProjectName').textContent = '"' + name + '"';
+    document.getElementById('confirmDeleteBtn').onclick = function() {
+        if (document.getElementById('dontAskAgain').checked) {
+            localStorage.setItem('skipDeleteConfirm', '1');
+        }
+        document.getElementById('delForm' + id).submit();
+    };
+    document.getElementById('deleteConfirmModal').classList.add('is-active');
+}
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

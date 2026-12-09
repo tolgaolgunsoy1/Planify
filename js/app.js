@@ -248,6 +248,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initCharCounters();
     initFormValidation();
     initQuickFilter();
+    initSidebarAdd();
 });
 
 /**
@@ -497,5 +498,44 @@ function initQuickFilter() {
         filterSelect.addEventListener('change', function () {
             this.form.submit();
         });
+    }
+}
+
+/**
+ * 6. Sidebar Add Button
+ */
+function initSidebarAdd() {
+    const btn = document.getElementById('sidebarAddBtn');
+    const menu = document.getElementById('sidebarAddMenu');
+    if (!btn || !menu) return;
+
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        menu.classList.toggle('is-open');
+    });
+
+    document.addEventListener('click', function () {
+        menu.classList.remove('is-open');
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const open = params.get('open');
+    if (open === 'task') {
+        const modal = document.getElementById('addTaskModal');
+        if (modal) {
+            modal.classList.add('is-active');
+            // Clean URL so refresh doesn't reopen modal
+            params.delete('open');
+            const newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+            history.replaceState(null, '', newUrl);
+        }
+    } else if (open === 'project') {
+        const modal = document.getElementById('newProjectModal');
+        if (modal) {
+            modal.classList.add('is-active');
+            params.delete('open');
+            const newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+            history.replaceState(null, '', newUrl);
+        }
     }
 }

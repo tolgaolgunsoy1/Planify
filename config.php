@@ -33,14 +33,9 @@ if (!is_dir(UPLOAD_DIR)) {
 
 // Start session
 session_name('PLANIFY_SESSION');
-session_set_cookie_params([
-    'lifetime' => 3600 * 8, // 8 hours
-    'path' => '/',
-    'domain' => '',
-    'secure' => false, // set true if using HTTPS
-    'httponly' => true,
-    'samesite' => 'Lax'
-]);
+ini_set('session.cookie_lifetime', 3600 * 8);
+ini_set('session.cookie_path', '/');
+ini_set('session.cookie_httponly', 1);
 session_start();
 
 // Database connection using PDO

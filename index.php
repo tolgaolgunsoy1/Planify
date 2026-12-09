@@ -105,16 +105,6 @@ require_once __DIR__ . '/includes/header.php';
         </p>
     </div>
     <div class="page-actions">
-        <?php if (!empty($user_projects)): ?>
-            <button class="btn btn-primary" data-modal-target="#addTaskModal">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Add New Task
-            </button>
-        <?php else: ?>
-            <a href="<?php echo APP_URL; ?>projects.php" class="btn btn-primary">
-                Create a Project First
-            </a>
-        <?php endif; ?>
     </div>
 </div>
 
@@ -145,10 +135,12 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <?php if (empty($user_projects)): ?>
-    <div class="empty-state">
-        <h3>You have no projects yet!</h3>
-        <p>Create at least one project to start using the task board.</p>
-        <a href="<?php echo APP_URL; ?>projects.php" class="btn btn-primary" style="margin-top: 1rem;">Create New Project</a>
+    <div style="background-color: rgba(255,255,255,0.18); padding: 1rem 1.25rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <p style="font-weight: 600; color: #ffffff; margin-bottom: 0.25rem;">You have no projects yet!</p>
+            <p style="font-size: 0.88rem; color: rgba(255,255,255,0.8);">Create at least one project to start using the task board.</p>
+        </div>
+        <a href="<?php echo APP_URL; ?>projects.php?open=project" class="btn btn-primary">Create New Project</a>
     </div>
 <?php else: ?>
 
@@ -271,7 +263,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="modal-body">
             <form action="<?php echo APP_URL; ?>task_add.php" method="POST" class="js-validate-task">
-                <input type="hidden" name="redirect_to" value="<?php echo htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
+                <input type="hidden" name="redirect_to" value="<?php echo htmlspecialchars(strtok($_SERVER['REQUEST_URI'], '?')); ?>">
 
                 <div class="form-group">
                     <label for="newTaskProject" class="form-label">Select Project *</label>
@@ -382,7 +374,7 @@ function renderTaskCard($task) {
                         <input type="hidden" name="id" value="<?php echo $task['id']; ?>">
                         <input type="hidden" name="status" value="to_do">
                         <input type="hidden" name="redirect_to" value="<?php echo $currentUri; ?>">
-                        <button type="submit" class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.4rem; font-size: 0.75rem;" title="Move to To Do">&larr; To Do</button>
+                        <button type="submit" class="btn btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; background:#3b82f6; color:#fff; border:none; border-radius:4px;" title="Move to To Do">&larr; To Do</button>
                     </form>
                 <?php endif; ?>
                 <?php if ($status !== 'doing'): ?>
@@ -390,7 +382,7 @@ function renderTaskCard($task) {
                         <input type="hidden" name="id" value="<?php echo $task['id']; ?>">
                         <input type="hidden" name="status" value="doing">
                         <input type="hidden" name="redirect_to" value="<?php echo $currentUri; ?>">
-                        <button type="submit" class="btn btn-accent btn-sm" style="padding: 0.15rem 0.4rem; font-size: 0.75rem;" title="Move to Doing">Doing</button>
+                        <button type="submit" class="btn btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; background:#f97316; color:#fff; border:none; border-radius:4px;" title="Move to Doing">Doing</button>
                     </form>
                 <?php endif; ?>
                 <?php if ($status !== 'done'): ?>
@@ -398,7 +390,7 @@ function renderTaskCard($task) {
                         <input type="hidden" name="id" value="<?php echo $task['id']; ?>">
                         <input type="hidden" name="status" value="done">
                         <input type="hidden" name="redirect_to" value="<?php echo $currentUri; ?>">
-                        <button type="submit" class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.4rem; font-size: 0.75rem; color: #10b981; border-color: #10b981;" title="Mark Complete">Done &rarr;</button>
+                        <button type="submit" class="btn btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; background:#10b981; color:#fff; border:none; border-radius:4px;" title="Mark Complete">Done &rarr;</button>
                     </form>
                 <?php endif; ?>
             </div>

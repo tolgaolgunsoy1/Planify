@@ -71,8 +71,8 @@ require_once __DIR__ . '/includes/header.php';
 
         <div class="auth-footer">
             Don't have an account? <a href="<?php echo APP_URL; ?>register.php">Register now</a>
-            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed #e2e8f0; font-size: 0.8rem; color: #64748b;">
-                <strong>Test Accounts:</strong><br>
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.8rem; color: rgba(255,255,255,0.4);">
+                <strong style="color: rgba(255,255,255,0.6);">Test Accounts:</strong><br>
                 Admin: <code>admin</code> / <code>password</code><br>
                 Member: <code>tolga</code> / <code>password</code>
             </div>

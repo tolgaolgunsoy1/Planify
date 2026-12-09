@@ -28,6 +28,15 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
         </a>
 
         <nav class="sidebar-nav">
+            <div class="sidebar-add-wrap">
+                <button class="sidebar-add-btn" id="sidebarAddBtn" title="New">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <div class="sidebar-add-menu" id="sidebarAddMenu">
+                    <a href="<?php echo APP_URL; ?>index.php?open=task" class="sidebar-add-item">+ New Task</a>
+                    <a href="<?php echo APP_URL; ?>projects.php?open=project" class="sidebar-add-item">+ New Project</a>
+                </div>
+            </div>
             <a href="<?php echo APP_URL; ?>index.php" class="sidebar-link <?php echo $current_page == 'index' ? 'active' : ''; ?>" title="Dashboard">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
             </a>
@@ -71,11 +80,6 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     </div>
                     <span class="logo-text">Planify</span>
                 </a>
-                <div class="auth-links">
-                    <a href="<?php echo APP_URL; ?>login.php" class="auth-link <?php echo $current_page == 'login' ? 'active' : ''; ?>">Login</a>
-                    <span class="auth-divider"></span>
-                    <a href="<?php echo APP_URL; ?>register.php" class="auth-link <?php echo $current_page == 'register' ? 'active' : ''; ?>">Register</a>
-                </div>
             </div>
         </div>
     </header>
@@ -90,23 +94,10 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
                 <a href="<?php echo APP_URL; ?>index.php" class="topbar-logo">
-                    <div class="board-icon" aria-hidden="true">
-                        <div class="col col-1"><span></span><span></span></div>
-                        <div class="col col-2"><span></span><span></span></div>
-                        <div class="col col-3"><span></span><span></span><span></span></div>
-                        <div class="checkmark"></div>
-                    </div>
                     <span class="topbar-title">Planify</span>
                 </a>
             </div>
-            <div class="topbar-right">
-                <a href="<?php echo APP_URL; ?>profile.php" class="topbar-icon-btn <?php echo $current_page == 'profile' ? 'active' : ''; ?>" title="Profile">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
-                </a>
-                <a href="<?php echo APP_URL; ?>logout.php" class="topbar-icon-btn" title="Logout">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                </a>
-            </div>
+            <div class="topbar-right"></div>
         </div>
 
         <!-- Mobile Drawer -->

@@ -49,7 +49,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Check if due_time column exists
-    $hasTime = $pdo->query("SHOW COLUMNS FROM tasks LIKE 'due_time'")->rowCount() > 0;
+    try {
+        $hasTime = $pdo->query("SHOW COLUMNS FROM tasks LIKE 'due_time'")->rowCount() > 0;
+    } catch (Exception $e) {
+        $hasTime = false;
+    }
 
     if ($hasTime) {
         $stmt = $pdo->prepare("INSERT INTO tasks (project_id, title, description, status, due_date, due_time) VALUES (:proj_id, :title, :desc, :status, :due, :due_time)");

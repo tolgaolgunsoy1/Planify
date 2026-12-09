@@ -41,33 +41,3 @@ CREATE INDEX idx_projects_user ON projects(user_id);
 CREATE INDEX idx_tasks_project ON tasks(project_id);
 CREATE INDEX idx_tasks_status ON tasks(status);
 CREATE INDEX idx_tasks_due_date ON tasks(due_date);
-
--- ============================================
--- Sample Seed Data
--- Admin: admin / admin123
--- Member: tolga / password123
--- ============================================
-INSERT INTO users (id, username, email, password, role, profile_image) VALUES
-(1, 'admin', 'admin@planify.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', NULL),
-(2, 'tolga', 'tolga@planify.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'member', NULL)
-ON DUPLICATE KEY UPDATE id=id;
-
--- Sample Projects
-INSERT INTO projects (id, user_id, title, description) VALUES
-(1, 2, 'Web Programming Term Project', 'Planify task board development for IMS207 / IMS301.'),
-(2, 2, 'Mobile App Interface', 'New mobile kanban panel design and UX prototypes.'),
-(3, 1, 'System Infrastructure Improvements', 'Server and security configurations managed by admin.')
-ON DUPLICATE KEY UPDATE id=id;
-
--- Sample Tasks (Overdue tasks for highlight testing)
-INSERT INTO tasks (id, project_id, title, description, status, due_date) VALUES
-(1, 1, 'Prepare Database Schema', 'Set up users, projects and tasks tables relationally.', 'done', '2025-01-10'),
-(2, 1, 'Code Login and Register Pages', 'Complete session management and password hashing.', 'done', '2025-01-15'),
-(3, 1, 'Design Kanban Board', 'Flexbox CSS rules for To Do, Doing and Done columns.', 'doing', '2026-11-01'),
-(4, 1, 'Add Overdue Task Highlight', 'Highlight overdue tasks with red border.', 'doing', '2025-02-01'),
-(5, 1, 'Write Project Report', 'Document system architecture and test scenarios.', 'to_do', '2025-01-20'),
-(6, 1, 'JavaScript Form Validation', 'Add client-side validation and modal window.', 'to_do', '2026-12-31'),
-(7, 2, 'Draw Wireframe Drafts', 'Define mobile user flows in Figma.', 'done', '2025-01-05'),
-(8, 2, 'Define Color Palette and Typography', 'Theme selection for dark blue and gray tones.', 'doing', '2026-11-15'),
-(9, 2, 'Conduct User Tests', 'Test UI prototype with 5 users.', 'to_do', '2025-01-01')
-ON DUPLICATE KEY UPDATE id=id;

@@ -12,6 +12,15 @@ if (!isAdmin()) {
     redirect(APP_URL . 'index.php');
 }
 
+// Delete user
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_user') {
+    $del_uid = (int)($_POST['user_id'] ?? 0);
+    if ($del_uid > 0 && $del_uid !== (int)$_SESSION['user_id']) {
+        $pdo->prepare("DELETE FROM users WHERE id = :id")->execute([':id' => $del_uid]);
+        setFlash('User deleted.', 'success');
+    }
+    redirect(APP_URL . 'admin.php');
+}
 // 1. General Statistics
 $userCount = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
 $projectCount = $pdo->query("SELECT COUNT(*) FROM projects")->fetchColumn();
@@ -55,30 +64,30 @@ require_once __DIR__ . '/includes/header.php';
 <!-- Statistics Cards -->
 <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 2rem;">
     <div class="card-panel" style="margin-bottom: 0; text-align: center;">
-        <div style="font-size: 2rem; font-weight: 800; color: #1f3864;"><?php echo $userCount; ?></div>
-        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Total Users</div>
+        <div style="font-size: 2rem; font-weight: 800; color: #ffffff;"><?php echo $userCount; ?></div>
+        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5); font-weight: 600;">Total Users</div>
     </div>
     <div class="card-panel" style="margin-bottom: 0; text-align: center;">
-        <div style="font-size: 2rem; font-weight: 800; color: #1f3864;"><?php echo $projectCount; ?></div>
-        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Total Projects</div>
+        <div style="font-size: 2rem; font-weight: 800; color: #ffffff;"><?php echo $projectCount; ?></div>
+        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5); font-weight: 600;">Total Projects</div>
     </div>
     <div class="card-panel" style="margin-bottom: 0; text-align: center;">
         <div style="font-size: 2rem; font-weight: 800; color: #3b82f6;"><?php echo $taskCount; ?></div>
-        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Total Tasks</div>
+        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5); font-weight: 600;">Total Tasks</div>
     </div>
     <div class="card-panel" style="margin-bottom: 0; text-align: center;">
         <div style="font-size: 2rem; font-weight: 800; color: #10b981;"><?php echo $doneCount; ?></div>
-        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Completed Tasks</div>
+        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5); font-weight: 600;">Completed Tasks</div>
     </div>
     <div class="card-panel" style="margin-bottom: 0; text-align: center; border-left: 4px solid #e74c3c;">
         <div style="font-size: 2rem; font-weight: 800; color: #e74c3c;"><?php echo $overdueCount; ?></div>
-        <div style="font-size: 0.85rem; color: #991b1b; font-weight: 600;">Overdue Tasks</div>
+        <div style="font-size: 0.85rem; color: #e74c3c; font-weight: 600;">Overdue Tasks</div>
     </div>
 </div>
 
 <!-- Users Table -->
 <div class="card-panel">
-    <h2 style="font-size: 1.25rem; font-weight: 700; color: #1f3864; margin-bottom: 1rem;">Registered Users</h2>
+    <h2 style="font-size: 1.25rem; font-weight: 700; color: rgba(255,255,255,0.8); margin-bottom: 1rem;">Registered Users</h2>
     <div class="table-responsive">
         <table class="data-table">
             <thead>
@@ -91,6 +100,7 @@ require_once __DIR__ . '/includes/header.php';
                     <th>Projects</th>
                     <th>Tasks</th>
                     <th>Registered At</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -115,6 +125,17 @@ require_once __DIR__ . '/includes/header.php';
                         <td><?php echo (int)$u['total_projects']; ?></td>
                         <td><?php echo (int)$u['total_tasks']; ?></td>
                         <td><?php echo date('d.m.Y H:i', strtotime($u['created_at'])); ?></td>
+                        <td>
+                            <?php if ($u['id'] !== (int)$_SESSION['user_id']): ?>
+                                <form method="POST" action="<?php echo APP_URL; ?>admin.php" style="display:inline;" onsubmit="return confirmUserDelete(event, '<?php echo addslashes(sanitize($u['username'])); ?>')">
+                                    <input type="hidden" name="action" value="delete_user">
+                                    <input type="hidden" name="user_id" value="<?php echo $u['id']; ?>">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            <?php else: ?>
+                                <span style="color:rgba(255,255,255,0.3); font-size:0.8rem;">You</span>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -124,7 +145,7 @@ require_once __DIR__ . '/includes/header.php';
 
 <!-- Latest Tasks Table -->
 <div class="card-panel">
-    <h2 style="font-size: 1.25rem; font-weight: 700; color: #1f3864; margin-bottom: 1rem;">Latest Tasks in System</h2>
+    <h2 style="font-size: 1.25rem; font-weight: 700; color: rgba(255,255,255,0.8); margin-bottom: 1rem;">Latest Tasks in System</h2>
     <div class="table-responsive">
         <table class="data-table">
             <thead>
@@ -172,5 +193,31 @@ require_once __DIR__ . '/includes/header.php';
         </table>
     </div>
 </div>
+
+<!-- User Delete Confirm Modal -->
+<div class="modal-overlay" id="userDeleteModal">
+    <div class="modal-card" style="max-width:420px;">
+        <div class="modal-header" style="background:#7f1d1d;">
+            <h3 class="modal-title">Delete User</h3>
+            <button class="modal-close" onclick="document.getElementById('userDeleteModal').classList.remove('is-active')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p style="color:rgba(255,255,255,0.85); margin-bottom:1.25rem;">Are you sure you want to delete <strong id="deleteUserName"></strong>? All their projects and tasks will also be deleted.</p>
+            <div class="form-actions" style="justify-content:flex-end;">
+                <button class="btn btn-secondary" onclick="document.getElementById('userDeleteModal').classList.remove('is-active')">Cancel</button>
+                <button class="btn btn-danger" id="confirmUserDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function confirmUserDelete(e, username) {
+    e.preventDefault();
+    var form = e.target;
+    document.getElementById('deleteUserName').textContent = '"' + username + '"';
+    document.getElementById('confirmUserDeleteBtn').onclick = function() { form.submit(); };
+    document.getElementById('userDeleteModal').classList.add('is-active');
+}
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
