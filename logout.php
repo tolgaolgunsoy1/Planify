@@ -1,8 +1,8 @@
-﻿<?php
-// logout.php - Oturum Kapatma
+<?php
+// logout.php - Session Logout
 require_once __DIR__ . '/config.php';
 
-// Session temizliği
+// Clear session data
 $_SESSION = [];
 if (ini_get("session.use_cookies")) {
     $params = session_get_cookie_params();
@@ -18,7 +18,7 @@ if (ini_get("session.use_cookies")) {
 }
 session_destroy();
 
-// Yeniden oturum başlatıp flash mesaj ekleyelim
+// Restart session to set flash message
 session_start();
-setFlash('Başarıyla çıkış yaptınız.', 'info');
+setFlash('You have been logged out successfully.', 'info');
 redirect(APP_URL . 'login.php');

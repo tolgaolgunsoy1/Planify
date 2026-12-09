@@ -26,7 +26,7 @@ define('UPLOAD_DIR', __DIR__ . '/uploads/');
 define('MAX_UPLOAD_SIZE', 1048576); // 1 MB
 define('ALLOWED_EXTENSIONS', ['jpg', 'jpeg', 'png', 'gif', 'webp']);
 
-// Otomatik uploads dizini oluştur
+// Auto-create uploads directory
 if (!is_dir(UPLOAD_DIR)) {
     @mkdir(UPLOAD_DIR, 0777, true);
 }

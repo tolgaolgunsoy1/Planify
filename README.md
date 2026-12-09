@@ -1,51 +1,51 @@
-# Planify - Görev Tahtası (Task Board)
+# Planify - Task Board
 
-**IMS207 / IMS301 Web Tasarımı ve İnternet Programlama Dersi Dönem Projesi**
-- **Proje Konusu:** D2 - Task Board (Görev Tahtası)
-- **Teknoloji Yığını:** Plain PHP 8, MySQL (PDO), Semantik HTML5, CSS3 (Flexbox & Responsive), Vanilla JavaScript
-- **Canlı Site:** https://planify.freedev.app
-
----
-
-## 📋 İçindekiler
-
-1. [Gereksinimler](#gereksinimler)
-2. [Yerel Kurulum (XAMPP)](#yerel-kurulum-xampp)
-3. [Veritabanı Kurulumu](#veritabanı-kurulumu)
-4. [Test Kullanıcıları](#test-kullanıcıları)
-5. [Canlı Sunucuya Yükleme (InfinityFree + WinSCP)](#canlı-sunucuya-yükleme)
-6. [Proje Yapısı](#proje-yapısı)
-7. [Özellikler](#özellikler)
+**IMS207 / IMS301 Web Design and Internet Programming Course Project**
+- **Project Topic:** D2 - Task Board
+- **Tech Stack:** Plain PHP 8, MySQL (PDO), Semantic HTML5, CSS3 (Flexbox & Responsive), Vanilla JavaScript
+- **Live Site:** https://planify.freedev.app
 
 ---
 
-## Gereksinimler
+## Table of Contents
 
-- **XAMPP** (Apache + MySQL + PHP 8) — yerel geliştirme için
-- **WinSCP** — dosyaları FTP ile sunucuya yüklemek için
-- **InfinityFree** hesabı — ücretsiz PHP 8 + MySQL hosting
-
----
-
-## Yerel Kurulum (XAMPP)
-
-1. [https://www.apachefriends.org](https://www.apachefriends.org) adresinden XAMPP'ı indirip kurun.
-2. XAMPP Control Panel'i açın (`C:\xampp\xampp-control.exe`).
-3. **Apache** ve **MySQL** servislerini **Start** butonuna basarak başlatın.
-4. Proje klasörünü `C:\xampp\htdocs\Planify` konumuna kopyalayın.
-5. Tarayıcıda `http://localhost/Planify` adresini açın.
+1. [Requirements](#requirements)
+2. [Local Setup (XAMPP)](#local-setup-xampp)
+3. [Database Setup](#database-setup)
+4. [Test Users](#test-users)
+5. [Live Server Deployment (InfinityFree + WinSCP)](#live-server-deployment)
+6. [Project Structure](#project-structure)
+7. [Features](#features)
 
 ---
 
-## Veritabanı Kurulumu
+## Requirements
 
-### Yerel (XAMPP)
+- **XAMPP** (Apache + MySQL + PHP 8) — for local development
+- **WinSCP** — for uploading files via FTP to server
+- **InfinityFree** account — free PHP 8 + MySQL hosting
 
-1. Tarayıcıda `http://localhost/phpmyadmin` adresini açın.
-2. Sol üstten **Yeni** (New) butonuna tıklayıp `planify` adında bir veritabanı oluşturun.
-3. Oluşturulan veritabanını seçin, üstten **SQL** sekmesine tıklayın.
-4. `sql/schema.sql` dosyasının içeriğini kopyalayıp yapıştırın ve **Git** butonuna basın.
-5. `config.php` dosyasındaki bağlantı bilgilerini kontrol edin:
+---
+
+## Local Setup (XAMPP)
+
+1. Download and install XAMPP from [https://www.apachefriends.org](https://www.apachefriends.org).
+2. Open XAMPP Control Panel (`C:\xampp\xampp-control.exe`).
+3. Start **Apache** and **MySQL** services by clicking **Start**.
+4. Copy project folder to `C:\xampp\htdocs\Planify`.
+5. Open `http://localhost/Planify` in browser.
+
+---
+
+## Database Setup
+
+### Local (XAMPP)
+
+1. Open `http://localhost/phpmyadmin` in browser.
+2. Click **New** (top left) and create a database named `planify`.
+3. Select the created database, click **SQL** tab.
+4. Copy and paste contents of `sql/schema.sql` and click **Go**.
+5. Check connection info in `config.php`:
 
 ```php
 define('DB_HOST', 'localhost');
@@ -54,12 +54,12 @@ define('DB_USER', 'root');
 define('DB_PASS', '');
 ```
 
-### Canlı Sunucu (InfinityFree)
+### Live Server (InfinityFree)
 
-1. InfinityFree panelinde **MySQL Databases** bölümünden yeni bir veritabanı oluşturun.
-2. phpMyAdmin'e girin, oluşturduğunuz veritabanını seçin.
-3. **SQL** sekmesine `sql/schema.sql` içeriğini yapıştırıp çalıştırın.
-4. `config.php` dosyasını sunucu bilgileriyle güncelleyin:
+1. Create a new database in InfinityFree panel under **MySQL Databases**.
+2. Enter phpMyAdmin, select your database.
+3. Paste `sql/schema.sql` content into **SQL** tab and execute.
+4. Update `config.php` with server details:
 
 ```php
 define('DB_HOST', 'sql211.infinityfree.com');
@@ -70,113 +70,113 @@ define('DB_PASS', '***');
 
 ---
 
-## Test Kullanıcıları
+## Test Users
 
-| Rol | Kullanıcı Adı | Şifre |
-|-----|--------------|-------|
+| Role | Username | Password |
+|------|----------|----------|
 | Admin | `admin` | `password` |
-| Üye | `tolga` | `password` |
+| Member | `tolga` | `password` |
 
-> Şifreleri değiştirmek için profil sayfasını kullanabilirsiniz.
+> Use profile page to change passwords.
 
 ---
 
-## Canlı Sunucuya Yükleme
+## Live Server Deployment
 
-### Adım 1 — InfinityFree Hesabı
+### Step 1 — InfinityFree Account
 
-1. [https://infinityfree.com](https://infinityfree.com) adresine gidip ücretsiz hesap oluşturun.
-2. **Hosting Accounts** bölümünden yeni bir hosting hesabı açın.
-3. Bir domain seçin (ücretsiz subdomain: `siteadi.infinityfreeapp.com`).
-4. Hesap oluşturulduktan sonra FTP ve MySQL bilgilerini not alın:
+1. Go to [https://infinityfree.com](https://infinityfree.com) and create free account.
+2. From **Hosting Accounts**, create a new hosting account.
+3. Choose a domain (free subdomain: `sitename.infinityfreeapp.com`).
+4. After account creation, note FTP and MySQL details:
    - FTP Host: `ftpupload.net`
    - MySQL Host: `sql2XX.infinityfree.com`
 
-### Adım 2 — Veritabanını Oluştur
+### Step 2 — Create Database
 
-1. InfinityFree panelinde **MySQL Databases** bölümüne girin.
-2. Yeni bir veritabanı oluşturun (örn: `if0_XXXXXXX_planify`).
-3. **phpMyAdmin** butonuna tıklayın.
-4. Sol taraftan veritabanınızı seçin, **SQL** sekmesine `sql/schema.sql` içeriğini yapıştırın ve çalıştırın.
+1. In InfinityFree panel, go to **MySQL Databases**.
+2. Create new database (e.g., `if0_XXXXXXX_planify`).
+3. Click **phpMyAdmin** button.
+4. Select your database from left, paste `sql/schema.sql` into **SQL** tab and run.
 
-### Adım 3 — config.php Güncelle
+### Step 3 — Update config.php
 
-`config.php` dosyasındaki veritabanı bilgilerini InfinityFree bilgileriyle güncelleyin (yukarıdaki örneğe bakın).
+Update database info in `config.php` with InfinityFree details (see example above).
 
-### Adım 4 — WinSCP ile Dosyaları Yükle
+### Step 4 — Upload Files with WinSCP
 
-1. [https://winscp.net](https://winscp.net) adresinden WinSCP'yi indirip kurun.
-2. WinSCP'yi açın ve şu bilgileri girin:
+1. Download and install WinSCP from [https://winscp.net](https://winscp.net).
+2. Open WinSCP and enter:
    - **File Protocol:** FTP
    - **Host:** `ftpupload.net`
    - **Port:** 21
    - **Username:** `if0_XXXXXXX`
-   - **Password:** InfinityFree şifreniz
-3. **Login** butonuna tıklayın.
-4. Sağ panelde `htdocs` klasörüne girin.
-5. Sol panelde `C:\Users\...\Planify` klasörüne gidin.
-6. Tüm dosyaları seçin (Ctrl+A) ve sağ panele sürükleyip bırakın.
-7. Yükleme tamamlandıktan sonra sitenizi tarayıcıda açın.
+   - **Password:** Your InfinityFree password
+3. Click **Login**.
+4. In right panel, navigate to `htdocs` folder.
+5. In left panel, go to `C:\Users\...\Planify` folder.
+6. Select all files (Ctrl+A) and drag to right panel.
+7. After upload completes, open your site in browser.
 
 ---
 
-## Proje Yapısı
+## Project Structure
 
 ```
 Planify/
 ├── css/
-│   └── style.css          # Tüm özgün CSS stilleri
+│   └── style.css          # All custom CSS styles
 ├── images/
-│   └── default-avatar.svg # Varsayılan profil resmi
+│   └── default-avatar.svg # Default profile image
 ├── includes/
-│   ├── header.php         # Ortak üst kısım (nav, logo)
-│   ├── footer.php         # Ortak alt kısım
-│   ├── middleware.php     # Oturum kontrol yardımcısı
-│   └── image_upload.php   # Dosya yükleme yardımcısı
+│   ├── header.php         # Common header (nav, logo)
+│   ├── footer.php         # Common footer
+│   ├── middleware.php     # Session check helper
+│   └── image_upload.php   # File upload helper
 ├── js/
-│   └── app.js             # Vanilla JavaScript (modal, doğrulama, sayaç)
+│   └── app.js             # Vanilla JavaScript (modal, validation, counter)
 ├── sql/
-│   └── schema.sql         # Veritabanı şeması ve örnek veriler
-├── uploads/               # Yüklenen profil resimleri
-├── config.php             # Veritabanı bağlantısı ve ayarlar
-├── index.php              # Kanban görev tahtası (ana sayfa)
-├── login.php              # Giriş sayfası
-├── register.php           # Kayıt sayfası
-├── logout.php             # Çıkış işlemi
-├── projects.php           # Proje listesi ve ekleme
-├── project_edit.php       # Proje düzenleme ve silme
-├── task_add.php           # Görev ekleme (POST handler)
-├── task_edit.php          # Görev düzenleme ve silme
-├── task_status.php        # Görev durumu güncelleme (POST handler)
-├── profile.php            # Profil ve resim yükleme
-└── admin.php              # Yönetici paneli
+│   └── schema.sql         # Database schema and sample data
+├── uploads/               # Uploaded profile images
+├── config.php             # Database connection and settings
+├── index.php              # Kanban task board (main page)
+├── login.php              # Login page
+├── register.php           # Registration page
+├── logout.php             # Logout process
+├── projects.php           # Project list and creation
+├── project_edit.php       # Project edit and delete
+├── task_add.php           # Task creation (POST handler)
+├── task_edit.php          # Task edit and delete
+├── task_status.php        # Task status update (POST handler)
+├── profile.php            # Profile and image upload
+└── admin.php              # Admin panel
 ```
 
 ---
 
-## Özellikler
+## Features
 
-### İmza Özellikler (Signature Features)
+### Signature Features
 
-1. **Kanban Görev Tahtası** — Görevler "Yapılacaklar", "Yapılıyor" ve "Tamamlandı" sütunlarında listelenir. Kartlar üzerindeki butonlarla tek tıkla durum güncellenir.
-2. **Geciken Görev Vurgusu** — Teslim tarihi geçmiş ve "done" olmayan görevler kırmızı kenarlık ve "Gecikmiş!" rozeti ile vurgulanır.
-3. **Projeye Göre Filtreleme** — Açılır listeden proje seçildiğinde yalnızca o projeye ait görevler listelenir.
-4. **Profil Resmi Yükleme** — Maksimum 1 MB, JPG/PNG/WEBP/GIF formatlarında resim yüklenebilir.
-5. **Vanilla JS** — Modal pencereler, canlı karakter sayacı, form doğrulama, resim önizleme.
+1. **Kanban Task Board** — Tasks listed in "To Do", "Doing" and "Done" columns. Single-click status update via card buttons.
+2. **Overdue Task Highlight** — Tasks past due date and not "done" highlighted with red border and "Overdue!" badge.
+3. **Filter by Project** — Select project from dropdown to show only that project's tasks.
+4. **Profile Image Upload** — Max 1 MB, JPG/PNG/WEBP/GIF formats.
+5. **Vanilla JS** — Modal windows, live character counter, form validation, image preview.
 
-### Teknik Özellikler
+### Technical Features
 
-- Saf PHP 8, saf CSS3, saf JavaScript (framework yok)
-- PDO + Prepared Statements (SQL injection koruması)
-- `htmlspecialchars()` ile XSS koruması
-- `password_hash()` / `password_verify()` ile güvenli şifreleme
-- Session tabanlı oturum yönetimi
-- 2 kullanıcı rolü: `admin` ve `member`
-- Flexbox tabanlı responsive tasarım (`@media max-width: 768px`)
-- Semantik HTML5 (`header`, `nav`, `main`, `footer`)
+- Pure PHP 8, pure CSS3, pure JavaScript (no frameworks)
+- PDO + Prepared Statements (SQL injection protection)
+- `htmlspecialchars()` for XSS protection
+- `password_hash()` / `password_verify()` for secure passwords
+- Session-based authentication
+- 2 user roles: `admin` and `member`
+- Flexbox-based responsive design (`@media max-width: 768px`)
+- Semantic HTML5 (`header`, `nav`, `main`, `footer`)
 
 ---
 
-## 🤖 Yapay Zeka Beyanı
+## AI Statement
 
-Bu projede Amazon Q Developer (AWS) yapay zeka aracından kod geliştirme, hata ayıklama ve kurulum süreçlerinde yardım alınmıştır.
+This project received code development, debugging and setup assistance from Amazon Q Developer (AWS) AI tool.

@@ -1,5 +1,5 @@
-﻿<?php
-// register.php - Yeni Kullanıcı Kayıt Sayfası
+<?php
+// register.php - User Registration Page
 require_once __DIR__ . '/config.php';
 
 if (isLoggedIn()) {
@@ -16,39 +16,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $password_confirm = $_POST['password_confirm'] ?? '';
 
-    // Validasyonlar
     if (strlen($username) < 3 || strlen($username) > 50) {
-        $errors[] = 'Kullanıcı adı 3 ile 50 karakter arasında olmalıdır.';
+        $errors[] = 'Username must be between 3 and 50 characters.';
     } elseif (!preg_match('/^[a-zA-Z0-9_]+$/', $username)) {
-        $errors[] = 'Kullanıcı adı sadece harf, rakam ve alt çizgi içerebilir.';
+        $errors[] = 'Username can only contain letters, numbers and underscores.';
     }
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Geçerli bir e-posta adresi giriniz.';
+        $errors[] = 'Please enter a valid email address.';
     }
 
-    if (strlen($password) < 6) {
-        $errors[] = 'Parola en az 6 karakter uzunluğunda olmalıdır.';
+    if (strlen($password) < 12 || !preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/[0-9]/', $password) || !preg_match('/[^A-Za-z0-9]/', $password)) {
+        $errors[] = 'Password must be at least 12 characters and include uppercase, lowercase, number, and a special character.';
     } elseif ($password !== $password_confirm) {
-        $errors[] = 'Parolalar birbiriyle eşleşmiyor.';
+        $errors[] = 'Passwords do not match.';
     }
 
-    // Benzersizlik kontrolü (PDO Prepared Statement)
     if (empty($errors)) {
         $stmt = $pdo->prepare("SELECT id FROM users WHERE username = :username OR email = :email LIMIT 1");
-        $stmt->execute([
-            ':username' => $username,
-            ':email' => $email
-        ]);
+        $stmt->execute([':username' => $username, ':email' => $email]);
         if ($stmt->fetch()) {
-            $errors[] = 'Bu kullanıcı adı veya e-posta adresi zaten kullanımda.';
+            $errors[] = 'This username or email address is already in use.';
         }
     }
 
-    // Kayıt oluşturma (password_hash kullanımı - Güvenli)
     if (empty($errors)) {
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-        $role = 'member'; // Varsayılan rol: Member
+        $role = 'member';
 
         $stmt = $pdo->prepare("INSERT INTO users (username, email, password, role) VALUES (:username, :email, :password, :role)");
         $result = $stmt->execute([
@@ -61,48 +55,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($result) {
             $new_user_id = (int)$pdo->lastInsertId();
 
-            // Yeni kullanıcı için örnek bir karşılama projesi ve görevi oluştur
             $projStmt = $pdo->prepare("INSERT INTO projects (user_id, title, description) VALUES (:user_id, :title, :description)");
             $projStmt->execute([
                 ':user_id' => $new_user_id,
-                ':title' => 'İlk Projem',
-                ':description' => 'Planify üzerinde oluşturulan ilk proje panom.'
+                ':title' => 'My First Project',
+                ':description' => 'My first project board on Planify.'
             ]);
             $proj_id = (int)$pdo->lastInsertId();
 
             $taskStmt = $pdo->prepare("INSERT INTO tasks (project_id, title, description, status, due_date) VALUES (:proj_id, :title, :desc, :status, :due)");
             $taskStmt->execute([
                 ':proj_id' => $proj_id,
-                ':title' => 'Planify ile Tanış',
-                ':desc' => 'Yeni görevler ekle, durumlarını değiştir ve teslim tarihlerini takip et.',
+                ':title' => 'Get Started with Planify',
+                ':desc' => 'Add new tasks, change their status and track due dates.',
                 ':status' => 'to_do',
                 ':due' => date('Y-m-d', strtotime('+3 days'))
             ]);
 
-            // Oturumu otomatik aç
             $_SESSION['user_id'] = $new_user_id;
             $_SESSION['username'] = $username;
             $_SESSION['user_email'] = $email;
             $_SESSION['user_role'] = $role;
             $_SESSION['profile_image'] = null;
 
-            setFlash('Kaydınız başarıyla tamamlandı! Planify\'a hoş geldiniz.', 'success');
+            setFlash('Registration successful! Welcome to Planify.', 'success');
             redirect(APP_URL . 'index.php');
         } else {
-            $errors[] = 'Kayıt sırasında bir hata oluştu. Lütfen tekrar deneyin.';
+            $errors[] = 'An error occurred during registration. Please try again.';
         }
     }
 }
 
-$page_title = 'Kayıt Ol';
+$page_title = 'Register';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="auth-container">
     <div class="auth-card">
         <div class="auth-header">
-            <h1 class="auth-title">Yeni Hesap Oluştur</h1>
-            <p class="page-subtitle">Projelerinizi ve görevlerinizi kolayca planlayın.</p>
+            <h1 class="auth-title">Create an Account</h1>
+            <p class="page-subtitle">Plan your projects and tasks with ease.</p>
         </div>
 
         <?php if (!empty($errors)): ?>
@@ -117,36 +109,65 @@ require_once __DIR__ . '/includes/header.php';
 
         <form action="<?php echo APP_URL; ?>register.php" method="POST">
             <div class="form-group">
-                <label for="username" class="form-label">Kullanıcı Adı</label>
-                <input type="text" id="username" name="username" class="form-control" 
-                       value="<?php echo sanitize($username); ?>" required autofocus>
-                <div class="form-text">Harf, rakam ve alt çizgi içerebilir (en az 3 karakter).</div>
+                <label for="username" class="form-label">Username</label>
+                <div class="input-icon-wrap">
+                    <input type="text" id="username" name="username" class="form-control"
+                           value="<?php echo sanitize($username); ?>" required autofocus minlength="3" maxlength="50"
+                           placeholder="e.g. john_doe">
+                    <span class="input-status" id="usernameIcon"></span>
+                </div>
+                <div id="usernameValidation" class="field-hint"></div>
             </div>
 
             <div class="form-group">
-                <label for="email" class="form-label">E-posta Adresi</label>
-                <input type="email" id="email" name="email" class="form-control" 
-                       value="<?php echo sanitize($email); ?>" required>
+                <label for="email" class="form-label">Email Address</label>
+                <div class="input-icon-wrap">
+                    <input type="email" id="email" name="email" class="form-control"
+                           value="<?php echo sanitize($email); ?>" required placeholder="you@example.com">
+                    <span class="input-status" id="emailIcon"></span>
+                </div>
+                <div id="emailValidation" class="field-hint"></div>
             </div>
 
             <div class="form-group">
-                <label for="password" class="form-label">Parola</label>
-                <input type="password" id="password" name="password" class="form-control" required minlength="6">
-                <div class="form-text">En az 6 karakter olmalıdır.</div>
+                <label for="password" class="form-label">Password</label>
+                <div class="password-wrap">
+                    <input type="password" id="password" name="password" class="form-control" required minlength="12" autocomplete="new-password" placeholder="Min. 12 characters">
+                    <button type="button" class="toggle-eye" data-target="password" aria-label="Show password">
+                        <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"/></svg>
+                    </button>
+                </div>
+                <div class="pwd-strength-bar"><div id="strengthFill"></div></div>
+                <div id="strengthLabel" class="field-hint"></div>
+                <ul class="rules" id="rules">
+                    <li data-rule="length">At least 12 characters</li>
+                    <li data-rule="upper">One uppercase letter</li>
+                    <li data-rule="lower">One lowercase letter</li>
+                    <li data-rule="number">One number</li>
+                    <li data-rule="special">One special character</li>
+                </ul>
             </div>
 
             <div class="form-group">
-                <label for="password_confirm" class="form-label">Parola Tekrarı</label>
-                <input type="password" id="password_confirm" name="password_confirm" class="form-control" required minlength="6">
+                <label for="password_confirm" class="form-label">Confirm Password</label>
+                <div class="password-wrap">
+                    <input type="password" id="password_confirm" name="password_confirm" class="form-control" required minlength="12" autocomplete="new-password" placeholder="Re-enter your password">
+                    <button type="button" class="toggle-eye" data-target="password_confirm" aria-label="Show password">
+                        <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"/></svg>
+                    </button>
+                </div>
+                <div id="pwdMatch" class="field-hint"></div>
             </div>
 
             <div class="form-actions" style="margin-top: 1.5rem;">
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Hesap Oluştur</button>
+                <button type="submit" id="submitBtn" class="btn btn-primary btn-register" disabled>Create Account</button>
             </div>
         </form>
 
         <div class="auth-footer">
-            Zaten bir hesabınız var mı? <a href="<?php echo APP_URL; ?>login.php">Giriş Yap</a>
+            Already have an account? <a href="<?php echo APP_URL; ?>login.php">Sign In</a>
         </div>
     </div>
 </div>

@@ -3,14 +3,246 @@
  * IMS207 / IMS301 Web Design and Internet Programming
  * 
  * Features:
- * 1. Client-side Form Doğrulama (Task & Project Forms)
- * 2. DOM Etkileşimi: Modal Pencere Göster/Gizle
- * 3. DOM Etkileşimi: Canlı Karakter Sayacı (Character Counter)
- * 4. Mobil Navigasyon Menüsü (Hamburger Toggle)
- * 5. Dinamik Filtreleme ve Flash Otomatik Kapatma
+ * 1. Client-side Form Validation (Task & Project Forms)
+ * 2. DOM Interaction: Modal Window Show/Hide
+ * 3. DOM Interaction: Live Character Counter
+ * 4. Mobile Navigation Menu (Hamburger Toggle)
+ * 5. Dynamic Filtering and Flash Auto-Close
  */
 
+document.addEventListener('invalid', function (e) {
+    e.target.setCustomValidity('Please fill out this field.');
+}, true);
+
+// Göz ikonu aç/kapat (SVG toggle)
+document.querySelectorAll('.toggle-eye').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.querySelector('.eye-open').style.display = show ? 'none' : 'block';
+        btn.querySelector('.eye-closed').style.display = show ? 'block' : 'none';
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+});
+
+function setInputState(input, state) {
+    input.style.borderColor = state === 'valid' ? '#16a34a' : state === 'invalid' ? '#dc2626' : '';
+    input.style.boxShadow = state === 'valid' ? '0 0 0 3px rgba(22,163,74,.12)' : state === 'invalid' ? '0 0 0 3px rgba(220,38,38,.12)' : '';
+}
+
+function setIconState(iconId, state) {
+    const el = document.getElementById(iconId);
+    if (!el) return;
+    el.textContent = state === 'valid' ? '✓' : state === 'invalid' ? '✗' : '';
+    el.style.color = state === 'valid' ? '#16a34a' : '#dc2626';
+    el.style.fontWeight = '700';
+}
+
+// Confirm password match
+document.addEventListener('input', function (e) {
+    if (e.target && (e.target.id === 'password' || e.target.id === 'password_confirm')) {
+        const p = document.getElementById('password');
+        const c = document.getElementById('password_confirm');
+        const msg = document.getElementById('pwdMatch');
+        if (p && c && msg) {
+            if (c.value === '') {
+                msg.textContent = '';
+                setInputState(c, '');
+                validateRegistrationForm();
+                return;
+            }
+            if (p.value === c.value) {
+                msg.textContent = '✓ Passwords match';
+                msg.style.color = '#16a34a';
+                msg.style.fontWeight = '600';
+                setInputState(c, 'valid');
+            } else {
+                msg.textContent = '✗ Passwords do not match';
+                msg.style.color = '#dc2626';
+                msg.style.fontWeight = '600';
+                setInputState(c, 'invalid');
+            }
+        }
+        validateRegistrationForm();
+    }
+});
+
+// Username validation
+document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'username') {
+        const v = e.target.value;
+        const msg = document.getElementById('usernameValidation');
+        if (!msg) return;
+
+        if (v.length === 0) {
+            msg.textContent = '';
+            setInputState(e.target, '');
+            setIconState('usernameIcon', '');
+            validateRegistrationForm();
+            return;
+        }
+
+        const isValidLength = v.length >= 3 && v.length <= 50;
+        const isValidFormat = /^[a-zA-Z0-9_]+$/.test(v);
+
+        if (isValidLength && isValidFormat) {
+            msg.textContent = '✓ Username is valid';
+            msg.style.color = '#16a34a';
+            msg.style.fontWeight = '600';
+            setInputState(e.target, 'valid');
+            setIconState('usernameIcon', 'valid');
+        } else if (!isValidLength) {
+            msg.textContent = '✗ Must be 3–50 characters';
+            msg.style.color = '#dc2626';
+            msg.style.fontWeight = '600';
+            setInputState(e.target, 'invalid');
+            setIconState('usernameIcon', 'invalid');
+        } else {
+            msg.textContent = '✗ Only letters, numbers and underscores';
+            msg.style.color = '#dc2626';
+            msg.style.fontWeight = '600';
+            setInputState(e.target, 'invalid');
+            setIconState('usernameIcon', 'invalid');
+        }
+        validateRegistrationForm();
+    }
+});
+
+// Email validation
+document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'email') {
+        const v = e.target.value;
+        const msg = document.getElementById('emailValidation');
+        if (!msg) return;
+
+        if (v.length === 0) {
+            msg.textContent = '';
+            setInputState(e.target, '');
+            setIconState('emailIcon', '');
+            validateRegistrationForm();
+            return;
+        }
+
+        const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+        if (isValidEmail) {
+            msg.textContent = '✓ Email format is valid';
+            msg.style.color = '#16a34a';
+            msg.style.fontWeight = '600';
+            setInputState(e.target, 'valid');
+            setIconState('emailIcon', 'valid');
+        } else {
+            msg.textContent = '✗ Please enter a valid email address';
+            msg.style.color = '#dc2626';
+            msg.style.fontWeight = '600';
+            setInputState(e.target, 'invalid');
+            setIconState('emailIcon', 'invalid');
+        }
+        validateRegistrationForm();
+    }
+});
+
+// Registration form validation
+function validateRegistrationForm() {
+    const submitBtn = document.getElementById('submitBtn');
+    if (!submitBtn) return;
+    
+    const username = document.getElementById('username');
+    const email = document.getElementById('email');
+    const password = document.getElementById('password');
+    const passwordConfirm = document.getElementById('password_confirm');
+    
+    if (!username || !email || !password || !passwordConfirm) return;
+    
+    // Check username
+    const isUsernameValid = username.value.length >= 3 && 
+                           username.value.length <= 50 && 
+                           /^[a-zA-Z0-9_]+$/.test(username.value);
+    
+    // Check email
+    const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value);
+    
+    // Check password rules
+    const pwd = password.value;
+    const isPasswordValid = pwd.length >= 12 && 
+                           /[A-Z]/.test(pwd) && 
+                           /[a-z]/.test(pwd) && 
+                           /[0-9]/.test(pwd) && 
+                           /[^A-Za-z0-9]/.test(pwd);
+    
+    // Check password match
+    const isPasswordMatch = password.value === passwordConfirm.value && passwordConfirm.value.length > 0;
+    
+    // Enable or disable submit button
+    if (isUsernameValid && isEmailValid && isPasswordValid && isPasswordMatch) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+    } else {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+        submitBtn.style.cursor = 'not-allowed';
+    }
+}
+// Şifre kuralları yeşile dönsün + strength bar
+const pw = document.getElementById('password');
+if (pw) {
+    const checks = {
+        length:  v => v.length >= 12,
+        upper:   v => /[A-Z]/.test(v),
+        lower:   v => /[a-z]/.test(v),
+        number:  v => /\d/.test(v),
+        special: v => /[^A-Za-z0-9]/.test(v)
+    };
+    const strengthColors = ['', '#ef4444', '#f97316', '#eab308', '#22c55e', '#16a34a'];
+    const strengthLabels = ['', 'Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+    pw.addEventListener('input', () => {
+        let score = 0;
+        document.querySelectorAll('#rules li').forEach(li => {
+            const rule = li.dataset.rule;
+            const ok = checks[rule] && checks[rule](pw.value);
+            li.classList.toggle('valid', ok);
+            if (ok) score++;
+        });
+        const fill = document.getElementById('strengthFill');
+        const label = document.getElementById('strengthLabel');
+        if (fill) {
+            fill.style.width = (score * 20) + '%';
+            fill.style.backgroundColor = strengthColors[score] || '';
+        }
+        if (label) {
+            label.textContent = pw.value.length > 0 ? strengthLabels[score] : '';
+            label.style.color = strengthColors[score] || '';
+            label.style.fontWeight = score > 0 ? '600' : '';
+        }
+        validateRegistrationForm();
+    });
+}
 document.addEventListener('DOMContentLoaded', function () {
+    // Play sound if task moved to Done
+    const flashEl = document.querySelector('.flash.done');
+    if (flashEl) {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const o1 = ctx.createOscillator();
+            const o2 = ctx.createOscillator();
+            const gain = ctx.createGain();
+            o1.connect(gain); o2.connect(gain); gain.connect(ctx.destination);
+            o1.type = 'sine'; o1.frequency.setValueAtTime(523, ctx.currentTime);
+            o2.type = 'sine'; o2.frequency.setValueAtTime(659, ctx.currentTime);
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+            o1.start(ctx.currentTime); o1.stop(ctx.currentTime + 0.6);
+            o2.start(ctx.currentTime + 0.15); o2.stop(ctx.currentTime + 0.6);
+        } catch(e) {}
+    }
+
+    document.querySelectorAll('[required]').forEach(function (el) {
+        el.oninvalid = function () { this.setCustomValidity('Please fill out this field.'); };
+        el.oninput = function () { this.setCustomValidity(''); };
+    });
     initMobileNav();
     initModals();
     initCharCounters();
@@ -19,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 /**
- * 1. Mobil Menü Toggle
+ * 1. Mobile Menu Toggle
  */
 function initMobileNav() {
     const toggleBtn = document.getElementById('menuToggle');
@@ -33,10 +265,10 @@ function initMobileNav() {
 }
 
 /**
- * 2. Modal Pencere Yönetimi (DOM Etkileşimi)
+ * 2. Modal Window Management (DOM Interaction)
  */
 function initModals() {
-    // Modal açma butonları (data-modal-target="#modalId")
+    // Modal open buttons (data-modal-target="#modalId")
     const openButtons = document.querySelectorAll('[data-modal-target]');
     openButtons.forEach(btn => {
         btn.addEventListener('click', function (e) {
@@ -45,7 +277,7 @@ function initModals() {
             const modal = document.querySelector(targetId);
             if (modal) {
                 modal.classList.add('is-active');
-                // İlk input alanına odaklan
+                // Focus first input field
                 const firstInput = modal.querySelector('input:not([type="hidden"]), textarea, select');
                 if (firstInput) {
                     firstInput.focus();
@@ -54,7 +286,7 @@ function initModals() {
         });
     });
 
-    // Modal kapatma butonları
+    // Modal close buttons
     const closeButtons = document.querySelectorAll('[data-modal-close]');
     closeButtons.forEach(btn => {
         btn.addEventListener('click', function () {
@@ -65,7 +297,7 @@ function initModals() {
         });
     });
 
-    // Overlay dışına tıklandığında kapatma
+    // Close on overlay click
     const modals = document.querySelectorAll('.modal-overlay');
     modals.forEach(modal => {
         modal.addEventListener('click', function (e) {
@@ -75,7 +307,7 @@ function initModals() {
         });
     });
 
-    // ESC tuşu ile kapatma
+    // Close with ESC key
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             modals.forEach(m => m.classList.remove('is-active'));
@@ -84,7 +316,7 @@ function initModals() {
 }
 
 /**
- * 3. Canlı Karakter Sayacı (DOM Etkileşimi)
+ * 3. Live Character Counter (DOM Interaction)
  */
 function initCharCounters() {
     const textareas = document.querySelectorAll('textarea[maxlength]');
@@ -103,7 +335,7 @@ function initCharCounters() {
                 }
             };
             
-            // Başlangıç değeri
+            // Initial value
             updateCount();
             textarea.addEventListener('input', updateCount);
         }
@@ -111,51 +343,51 @@ function initCharCounters() {
 }
 
 /**
- * 4. Client-side Form Doğrulama (İstemci Doğrulaması)
+ * 4. Client-side Form Validation
  */
 function initFormValidation() {
-    // Görev Ekleme / Düzenleme Formu
+    // Task Add / Edit Form
     const taskForms = document.querySelectorAll('.js-validate-task');
     taskForms.forEach(form => {
         form.addEventListener('submit', function (e) {
             let isValid = true;
             
-            // Başlık kontrolü
+            // Title validation
             const titleInput = form.querySelector('[name="title"]');
             const titleError = form.querySelector('.js-error-title');
             if (titleInput) {
                 const val = titleInput.value.trim();
                 if (val.length < 3) {
                     isValid = false;
-                    showError(titleInput, titleError, 'Görev başlığı en az 3 karakter olmalıdır.');
+                    showError(titleInput, titleError, 'Task title must be at least 3 characters.');
                 } else if (val.length > 160) {
                     isValid = false;
-                    showError(titleInput, titleError, 'Görev başlığı 160 karakterden uzun olamaz.');
+                    showError(titleInput, titleError, 'Task title cannot exceed 160 characters.');
                 } else {
                     clearError(titleInput, titleError);
                 }
             }
 
-            // Proje seçimi kontrolü (varsa)
+            // Project selection validation (if exists)
             const projectSelect = form.querySelector('[name="project_id"]');
             const projectError = form.querySelector('.js-error-project');
             if (projectSelect) {
                 if (!projectSelect.value || projectSelect.value === '') {
                     isValid = false;
-                    showError(projectSelect, projectError, 'Lütfen bir proje seçin.');
+                    showError(projectSelect, projectError, 'Please select a project.');
                 } else {
                     clearError(projectSelect, projectError);
                 }
             }
 
-            // Teslim tarihi kontrolü (tarih seçildiyse format kontrolü)
+            // Due date validation (if date selected, check format)
             const dueInput = form.querySelector('[name="due_date"]');
             const dueError = form.querySelector('.js-error-due');
             if (dueInput && dueInput.value) {
                 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
                 if (!dateRegex.test(dueInput.value)) {
                     isValid = false;
-                    showError(dueInput, dueError, 'Geçerli bir tarih seçiniz (YYYY-AA-GG).');
+                    showError(dueInput, dueError, 'Please select a valid date (YYYY-MM-DD).');
                 } else {
                     clearError(dueInput, dueError);
                 }
@@ -167,7 +399,7 @@ function initFormValidation() {
         });
     });
 
-    // Proje Ekleme / Düzenleme Formu
+    // Project Add / Edit Form
     const projectForms = document.querySelectorAll('.js-validate-project');
     projectForms.forEach(form => {
         form.addEventListener('submit', function (e) {
@@ -179,10 +411,10 @@ function initFormValidation() {
                 const val = titleInput.value.trim();
                 if (val.length < 3) {
                     isValid = false;
-                    showError(titleInput, titleError, 'Proje başlığı en az 3 karakter olmalıdır.');
+                    showError(titleInput, titleError, 'Project title must be at least 3 characters.');
                 } else if (val.length > 120) {
                     isValid = false;
-                    showError(titleInput, titleError, 'Proje başlığı 120 karakterden uzun olamaz.');
+                    showError(titleInput, titleError, 'Project title cannot exceed 120 characters.');
                 } else {
                     clearError(titleInput, titleError);
                 }
@@ -194,7 +426,7 @@ function initFormValidation() {
         });
     });
 
-    // Profil Resmi Yükleme Formu (Dosya boyutu ve uzantı client-side kontrol)
+    // Profile Image Upload Form (Client-side file size and extension check)
     const profileForm = document.querySelector('.js-validate-profile');
     if (profileForm) {
         const fileInput = profileForm.querySelector('input[type="file"][name="profile_image"]');
@@ -208,20 +440,20 @@ function initFormValidation() {
                     const allowedExts = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
                     if (file.size > maxSizeBytes) {
-                        showError(this, fileError, 'Seçilen resim 1 MB boyutundan küçük olmalıdır.');
+                        showError(this, fileError, 'Selected image must be smaller than 1 MB.');
                         this.value = '';
                         return;
                     }
 
                     if (!allowedExts.includes(file.type)) {
-                        showError(this, fileError, 'Yalnızca JPG, PNG, WEBP veya GIF formatları kabul edilir.');
+                        showError(this, fileError, 'Only JPG, PNG, WEBP or GIF formats are accepted.');
                         this.value = '';
                         return;
                     }
 
                     clearError(this, fileError);
 
-                    // Görsel önizleme (opsiyonel)
+                    // Image preview (optional)
                     const reader = new FileReader();
                     reader.onload = function (e) {
                         const previewImg = document.getElementById('avatarPreview');
@@ -257,7 +489,7 @@ function clearError(inputElement, errorElement) {
 }
 
 /**
- * 5. Proje Filtresi (Değiştiğinde otomatik submit)
+ * 5. Project Filter (Auto-submit on change)
  */
 function initQuickFilter() {
     const filterSelect = document.getElementById('projectFilterSelect');

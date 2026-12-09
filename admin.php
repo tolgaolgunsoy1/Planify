@@ -1,25 +1,25 @@
 ﻿<?php
-// admin.php - Yönetici Denetim ve Kontrol Paneli
+// admin.php - Admin Panel
 require_once __DIR__ . '/config.php';
 
 if (!isLoggedIn()) {
-    setFlash('Lütfen giriş yapın.', 'warning');
+    setFlash('Please log in.', 'warning');
     redirect(APP_URL . 'login.php');
 }
 
 if (!isAdmin()) {
-    setFlash('Bu sayfayı görüntülemek için yönetici yetkisine sahip olmalısınız.', 'danger');
+    setFlash('You must have admin privileges to view this page.', 'danger');
     redirect(APP_URL . 'index.php');
 }
 
-// 1. Genel İstatistikler
+// 1. General Statistics
 $userCount = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
 $projectCount = $pdo->query("SELECT COUNT(*) FROM projects")->fetchColumn();
 $taskCount = $pdo->query("SELECT COUNT(*) FROM tasks")->fetchColumn();
 $doneCount = $pdo->query("SELECT COUNT(*) FROM tasks WHERE status = 'done'")->fetchColumn();
 $overdueCount = $pdo->query("SELECT COUNT(*) FROM tasks WHERE due_date < CURDATE() AND status != 'done'")->fetchColumn();
 
-// 2. Kullanıcı Listesi ve İstatistikleri
+// 2. User List and Statistics
 $users = $pdo->query("
     SELECT u.*,
            (SELECT COUNT(*) FROM projects p WHERE p.user_id = u.id) as total_projects,
@@ -28,7 +28,7 @@ $users = $pdo->query("
     ORDER BY u.created_at DESC
 ")->fetchAll();
 
-// 3. Son Görevler Listesi (Tüm Sistem)
+// 3. Latest Tasks (All System)
 $latestTasks = $pdo->query("
     SELECT t.*, p.title as project_title, u.username as owner_username
     FROM tasks t
@@ -38,59 +38,59 @@ $latestTasks = $pdo->query("
     LIMIT 10
 ")->fetchAll();
 
-$page_title = 'Yönetici Paneli';
+$page_title = 'Admin Panel';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Yönetici Paneli (Admin)</h1>
-        <p class="page-subtitle">Sistem genelindeki tüm kullanıcılar, projeler ve görevlerin denetimi.</p>
+        <h1 class="page-title">Admin Panel</h1>
+        <p class="page-subtitle">Overview of all users, projects and tasks across the system.</p>
     </div>
     <div class="page-actions">
-        <a href="<?php echo APP_URL; ?>index.php" class="btn btn-secondary btn-sm">Görev Tahtasına Dön</a>
+        <a href="<?php echo APP_URL; ?>index.php" class="btn btn-secondary btn-sm">Back to Task Board</a>
     </div>
 </div>
 
-<!-- İstatistik Kartları -->
+<!-- Statistics Cards -->
 <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 2rem;">
     <div class="card-panel" style="margin-bottom: 0; text-align: center;">
         <div style="font-size: 2rem; font-weight: 800; color: #1f3864;"><?php echo $userCount; ?></div>
-        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Toplam Kullanıcı</div>
+        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Total Users</div>
     </div>
     <div class="card-panel" style="margin-bottom: 0; text-align: center;">
         <div style="font-size: 2rem; font-weight: 800; color: #1f3864;"><?php echo $projectCount; ?></div>
-        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Toplam Proje</div>
+        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Total Projects</div>
     </div>
     <div class="card-panel" style="margin-bottom: 0; text-align: center;">
         <div style="font-size: 2rem; font-weight: 800; color: #3b82f6;"><?php echo $taskCount; ?></div>
-        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Toplam Görev</div>
+        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Total Tasks</div>
     </div>
     <div class="card-panel" style="margin-bottom: 0; text-align: center;">
         <div style="font-size: 2rem; font-weight: 800; color: #10b981;"><?php echo $doneCount; ?></div>
-        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Tamamlanan Görev</div>
+        <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Completed Tasks</div>
     </div>
     <div class="card-panel" style="margin-bottom: 0; text-align: center; border-left: 4px solid #e74c3c;">
         <div style="font-size: 2rem; font-weight: 800; color: #e74c3c;"><?php echo $overdueCount; ?></div>
-        <div style="font-size: 0.85rem; color: #991b1b; font-weight: 600;">Geciken Görevler</div>
+        <div style="font-size: 0.85rem; color: #991b1b; font-weight: 600;">Overdue Tasks</div>
     </div>
 </div>
 
-<!-- Kullanıcılar Tablosu -->
+<!-- Users Table -->
 <div class="card-panel">
-    <h2 style="font-size: 1.25rem; font-weight: 700; color: #1f3864; margin-bottom: 1rem;">Kayıtlı Kullanıcılar</h2>
+    <h2 style="font-size: 1.25rem; font-weight: 700; color: #1f3864; margin-bottom: 1rem;">Registered Users</h2>
     <div class="table-responsive">
         <table class="data-table">
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Profil</th>
-                    <th>Kullanıcı Adı</th>
-                    <th>E-posta</th>
-                    <th>Rol</th>
-                    <th>Projeler</th>
-                    <th>Görevler</th>
-                    <th>Kayıt Tarihi</th>
+                    <th>Profile</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Projects</th>
+                    <th>Tasks</th>
+                    <th>Registered At</th>
                 </tr>
             </thead>
             <tbody>
@@ -122,20 +122,20 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<!-- Son Görevler Tablosu -->
+<!-- Latest Tasks Table -->
 <div class="card-panel">
-    <h2 style="font-size: 1.25rem; font-weight: 700; color: #1f3864; margin-bottom: 1rem;">Sistemdeki Son Görevler</h2>
+    <h2 style="font-size: 1.25rem; font-weight: 700; color: #1f3864; margin-bottom: 1rem;">Latest Tasks in System</h2>
     <div class="table-responsive">
         <table class="data-table">
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Görev Başlığı</th>
-                    <th>Proje</th>
-                    <th>Kullanıcı</th>
-                    <th>Durum</th>
-                    <th>Teslim Tarihi</th>
-                    <th>İşlem</th>
+                    <th>Task Title</th>
+                    <th>Project</th>
+                    <th>User</th>
+                    <th>Status</th>
+                    <th>Due Date</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -148,7 +148,7 @@ require_once __DIR__ . '/includes/header.php';
                         <td>
                             <strong><?php echo sanitize($t['title']); ?></strong>
                             <?php if ($isOverdue): ?>
-                                <span class="badge badge-overdue badge-sm">Gecikmiş!</span>
+                                <span class="badge badge-overdue badge-sm">Overdue!</span>
                             <?php endif; ?>
                         </td>
                         <td><?php echo sanitize($t['project_title']); ?></td>
@@ -156,7 +156,7 @@ require_once __DIR__ . '/includes/header.php';
                         <td>
                             <span class="badge badge-sm badge-<?php echo $t['status'] === 'to_do' ? 'todo' : ($t['status'] === 'doing' ? 'doing' : 'done'); ?>">
                                 <?php 
-                                echo $t['status'] === 'to_do' ? 'Yapılacak' : ($t['status'] === 'doing' ? 'Yapılıyor' : 'Tamamlandı'); 
+                                echo $t['status'] === 'to_do' ? 'To Do' : ($t['status'] === 'doing' ? 'Doing' : 'Done'); 
                                 ?>
                             </span>
                         </td>
@@ -164,7 +164,7 @@ require_once __DIR__ . '/includes/header.php';
                             <?php echo $t['due_date'] ? date('d.m.Y', strtotime($t['due_date'])) : '-'; ?>
                         </td>
                         <td>
-                            <a href="<?php echo APP_URL; ?>task_edit.php?id=<?php echo $t['id']; ?>" class="btn btn-secondary btn-sm">Düzenle</a>
+                            <a href="<?php echo APP_URL; ?>task_edit.php?id=<?php echo $t['id']; ?>" class="btn btn-secondary btn-sm">Edit</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

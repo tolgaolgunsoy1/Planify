@@ -12,7 +12,7 @@ function requireLogin() {
 function requireAdmin() {
     requireLogin();
     if (!isAdmin()) {
-        setFlash('Bu sayfaya erişim yetkiniz yok.', 'error');
+        setFlash('You do not have permission to access this page.', 'error');
         redirect(APP_URL . 'index.php');
     }
 }

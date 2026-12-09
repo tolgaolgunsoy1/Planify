@@ -1,5 +1,5 @@
-﻿<?php
-// project_edit.php - Proje Düzenleme ve Silme
+<?php
+// project_edit.php - Edit and Delete Project
 require_once __DIR__ . '/config.php';
 
 if (!isLoggedIn()) {
@@ -11,11 +11,10 @@ $is_admin = isAdmin();
 $project_id = isset($_GET['id']) ? (int)$_GET['id'] : (int)($_POST['id'] ?? 0);
 
 if ($project_id <= 0) {
-    setFlash('Geçersiz proje belirtildi.', 'danger');
+    setFlash('Invalid project specified.', 'danger');
     redirect(APP_URL . 'projects.php');
 }
 
-// Projeyi yetki kontrolüyle getir (Admin herkesinkini düzenleyebilir, member sadece kendisininkini)
 if ($is_admin) {
     $stmt = $pdo->prepare("SELECT * FROM projects WHERE id = :id LIMIT 1");
     $stmt->execute([':id' => $project_id]);
@@ -26,58 +25,52 @@ if ($is_admin) {
 $project = $stmt->fetch();
 
 if (!$project) {
-    setFlash('Proje bulunamadı veya bu projeye erişim yetkiniz yok.', 'danger');
+    setFlash('Project not found or you do not have permission to access it.', 'danger');
     redirect(APP_URL . 'projects.php');
 }
 
-// Silme İşlemi (POST action=delete)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete') {
     $delStmt = $pdo->prepare("DELETE FROM projects WHERE id = :id");
     $delStmt->execute([':id' => $project_id]);
 
-    setFlash('Proje ve ilgili tüm görevler başarıyla silindi.', 'success');
+    setFlash('Project and all related tasks deleted successfully.', 'success');
     redirect(APP_URL . 'projects.php');
 }
 
 $errors = [];
 
-// Güncelleme İşlemi (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
 
     if (strlen($title) < 3 || strlen($title) > 120) {
-        $errors[] = 'Proje başlığı 3 ile 120 karakter arasında olmalıdır.';
+        $errors[] = 'Project title must be between 3 and 120 characters.';
     }
 
     if (empty($errors)) {
         $updateStmt = $pdo->prepare("UPDATE projects SET title = :title, description = :description WHERE id = :id");
-        $result = $updateStmt->execute([
-            ':title' => $title,
-            ':description' => $description,
-            ':id' => $project_id
-        ]);
+        $result = $updateStmt->execute([':title' => $title, ':description' => $description, ':id' => $project_id]);
 
         if ($result) {
-            setFlash('Proje başarıyla güncellendi.', 'success');
+            setFlash('Project updated successfully.', 'success');
             redirect(APP_URL . 'projects.php');
         } else {
-            $errors[] = 'Güncelleme sırasında bir hata oluştu.';
+            $errors[] = 'An error occurred while updating the project.';
         }
     }
 }
 
-$page_title = 'Projeyi Düzenle: ' . $project['title'];
+$page_title = 'Edit Project: ' . $project['title'];
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Projeyi Düzenle</h1>
+        <h1 class="page-title">Edit Project</h1>
         <p class="page-subtitle"><?php echo sanitize($project['title']); ?></p>
     </div>
     <div class="page-actions">
-        <a href="<?php echo APP_URL; ?>projects.php" class="btn btn-secondary btn-sm">Geri Dön</a>
+        <a href="<?php echo APP_URL; ?>projects.php" class="btn btn-secondary btn-sm">Back</a>
     </div>
 </div>
 
@@ -96,31 +89,31 @@ require_once __DIR__ . '/includes/header.php';
         <input type="hidden" name="id" value="<?php echo $project['id']; ?>">
 
         <div class="form-group">
-            <label for="projectTitle" class="form-label">Proje Başlığı *</label>
-            <input type="text" id="projectTitle" name="title" class="form-control" 
+            <label for="projectTitle" class="form-label">Project Title *</label>
+            <input type="text" id="projectTitle" name="title" class="form-control"
                    value="<?php echo sanitize($project['title']); ?>" required minlength="3" maxlength="120">
             <div class="form-error js-error-title"></div>
         </div>
 
         <div class="form-group">
-            <label for="projectDesc" class="form-label">Proje Açıklaması</label>
-            <textarea id="projectDesc" name="description" class="form-control" 
+            <label for="projectDesc" class="form-label">Project Description</label>
+            <textarea id="projectDesc" name="description" class="form-control"
                       maxlength="500"><?php echo sanitize($project['description'] ?? ''); ?></textarea>
             <div class="form-text">
-                <span>İsteğe bağlı</span>
+                <span>Optional</span>
                 <span class="char-counter">0 / 500</span>
             </div>
         </div>
 
         <div class="form-actions" style="justify-content: space-between;">
-            <form action="<?php echo APP_URL; ?>project_edit.php" method="POST" style="display:inline;" onsubmit="return confirm('Bu projeyi ve ilişkili TÜM görevleri silmek istediğinizden emin misiniz?');">
+            <form action="<?php echo APP_URL; ?>project_edit.php" method="POST" style="display:inline;" onsubmit="return confirm('Delete this project and ALL its tasks?');">
                 <input type="hidden" name="id" value="<?php echo $project['id']; ?>">
                 <input type="hidden" name="action" value="delete">
-                <button type="submit" class="btn btn-danger btn-sm">Projeyi Sil</button>
+                <button type="submit" class="btn btn-danger btn-sm">Delete Project</button>
             </form>
             <div style="display: flex; gap: 0.5rem;">
-                <a href="<?php echo APP_URL; ?>projects.php" class="btn btn-secondary">İptal</a>
-                <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+                <a href="<?php echo APP_URL; ?>projects.php" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
             </div>
         </div>
     </form>

@@ -1,9 +1,9 @@
-﻿<?php
-// projects.php - Proje Listesi ve Yeni Proje Ekleme (CRUD)
+<?php
+// projects.php - Project List and Add New Project (CRUD)
 require_once __DIR__ . '/config.php';
 
 if (!isLoggedIn()) {
-    setFlash('Lütfen projelerinizi yönetmek için giriş yapın.', 'warning');
+    setFlash('Please log in to manage your projects.', 'warning');
     redirect(APP_URL . 'login.php');
 }
 
@@ -11,33 +11,27 @@ $user_id = (int)$_SESSION['user_id'];
 $is_admin = isAdmin();
 $errors = [];
 
-// Yeni Proje Ekleme (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create_project') {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
 
     if (strlen($title) < 3 || strlen($title) > 120) {
-        $errors[] = 'Proje başlığı 3 ile 120 karakter arasında olmalıdır.';
+        $errors[] = 'Project title must be between 3 and 120 characters.';
     }
 
     if (empty($errors)) {
         $stmt = $pdo->prepare("INSERT INTO projects (user_id, title, description) VALUES (:user_id, :title, :description)");
-        $result = $stmt->execute([
-            ':user_id' => $user_id,
-            ':title' => $title,
-            ':description' => $description
-        ]);
+        $result = $stmt->execute([':user_id' => $user_id, ':title' => $title, ':description' => $description]);
 
         if ($result) {
-            setFlash('Yeni proje başarıyla oluşturuldu.', 'success');
+            setFlash('New project created successfully.', 'success');
             redirect(APP_URL . 'projects.php');
         } else {
-            $errors[] = 'Proje eklenirken bir hata meydana geldi.';
+            $errors[] = 'An error occurred while creating the project.';
         }
     }
 }
 
-// Projeleri Listele (Admin tüm projeleri, üye sadece kendininkileri görür)
 if ($is_admin) {
     $stmt = $pdo->query("
         SELECT p.*, u.username as owner_username,
@@ -61,21 +55,21 @@ if ($is_admin) {
 }
 $projects = $stmt->fetchAll();
 
-$page_title = 'Projeler';
+$page_title = 'Projects';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Projeler</h1>
+        <h1 class="page-title">Projects</h1>
         <p class="page-subtitle">
-            <?php echo $is_admin ? 'Tüm kullanıcı projeleri (Yönetici Görünümü)' : 'Kendi projelerinizi yönetin ve organize edin'; ?>
+            <?php echo $is_admin ? 'All user projects (Admin View)' : 'Manage and organise your projects'; ?>
         </p>
     </div>
     <div class="page-actions">
         <button class="btn btn-primary" data-modal-target="#newProjectModal">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Yeni Proje Ekle
+            New Project
         </button>
     </div>
 </div>
@@ -90,12 +84,11 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 <?php endif; ?>
 
-<!-- Projeler Kart Grid -->
 <?php if (empty($projects)): ?>
     <div class="empty-state">
-        <p>Henüz bir projeniz bulunmuyor. Görev eklemek için önce bir proje oluşturun.</p>
+        <p>You have no projects yet. Create a project first to start adding tasks.</p>
         <button class="btn btn-primary btn-sm" style="margin-top: 1rem;" data-modal-target="#newProjectModal">
-            İlk Projenizi Oluşturun
+            Create Your First Project
         </button>
     </div>
 <?php else: ?>
@@ -110,29 +103,27 @@ require_once __DIR__ . '/includes/header.php';
                         <?php endif; ?>
                     </div>
                     <p class="task-description" style="margin-top: 0.5rem;">
-                        <?php echo !empty($proj['description']) ? nl2br(sanitize($proj['description'])) : '<em>Açıklama girilmedi.</em>'; ?>
+                        <?php echo !empty($proj['description']) ? nl2br(sanitize($proj['description'])) : '<em>No description provided.</em>'; ?>
                     </p>
                 </div>
 
                 <div>
                     <div class="project-stats">
-                        <span><strong><?php echo (int)$proj['total_tasks']; ?></strong> Görev</span>
+                        <span><strong><?php echo (int)$proj['total_tasks']; ?></strong> Tasks</span>
                         <span>•</span>
-                        <span><strong><?php echo (int)$proj['completed_tasks']; ?></strong> Tamamlandı</span>
+                        <span><strong><?php echo (int)$proj['completed_tasks']; ?></strong> Completed</span>
                     </div>
 
                     <div class="form-actions" style="margin-top: 1rem; justify-content: space-between;">
                         <a href="<?php echo APP_URL; ?>index.php?project_id=<?php echo $proj['id']; ?>" class="btn btn-secondary btn-sm">
-                            Görevleri Gör
+                            View Tasks
                         </a>
                         <div style="display: flex; gap: 0.4rem;">
-                            <a href="<?php echo APP_URL; ?>project_edit.php?id=<?php echo $proj['id']; ?>" class="btn btn-secondary btn-sm" title="Düzenle">
-                                Düzenle
-                            </a>
-                            <form action="<?php echo APP_URL; ?>project_edit.php" method="POST" style="display:inline;" onsubmit="return confirm('Bu projeyi ve ilişkili TÜM görevleri silmek istediğinizden emin misiniz?');">
+                            <a href="<?php echo APP_URL; ?>project_edit.php?id=<?php echo $proj['id']; ?>" class="btn btn-secondary btn-sm">Edit</a>
+                            <form action="<?php echo APP_URL; ?>project_edit.php" method="POST" style="display:inline;" onsubmit="return confirm('Delete this project and ALL its tasks?');">
                                 <input type="hidden" name="id" value="<?php echo $proj['id']; ?>">
                                 <input type="hidden" name="action" value="delete">
-                                <button type="submit" class="btn btn-danger btn-sm" title="Sil">Sil</button>
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                             </form>
                         </div>
                     </div>
@@ -142,37 +133,36 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 <?php endif; ?>
 
-<!-- Modal: Yeni Proje Ekle (DOM Etkileşimi) -->
 <div class="modal-overlay" id="newProjectModal">
     <div class="modal-card">
         <div class="modal-header">
-            <h3 class="modal-title">Yeni Proje Oluştur</h3>
-            <button class="modal-close" data-modal-close aria-label="Kapat">&times;</button>
+            <h3 class="modal-title">Create New Project</h3>
+            <button class="modal-close" data-modal-close aria-label="Close">&times;</button>
         </div>
         <div class="modal-body">
             <form action="<?php echo APP_URL; ?>projects.php" method="POST" class="js-validate-project">
                 <input type="hidden" name="action" value="create_project">
 
                 <div class="form-group">
-                    <label for="projectTitle" class="form-label">Proje Başlığı *</label>
-                    <input type="text" id="projectTitle" name="title" class="form-control" 
-                           placeholder="Örn: Web Tasarımı Dersi Dönem Ödevi" required minlength="3" maxlength="120">
+                    <label for="projectTitle" class="form-label">Project Title *</label>
+                    <input type="text" id="projectTitle" name="title" class="form-control"
+                           placeholder="e.g. Web Design Course Project" required minlength="3" maxlength="120">
                     <div class="form-error js-error-title"></div>
                 </div>
 
                 <div class="form-group">
-                    <label for="projectDesc" class="form-label">Proje Açıklaması</label>
-                    <textarea id="projectDesc" name="description" class="form-control" 
-                              placeholder="Proje hakkında kısa notlar ve hedefler..." maxlength="500"></textarea>
+                    <label for="projectDesc" class="form-label">Project Description</label>
+                    <textarea id="projectDesc" name="description" class="form-control"
+                              placeholder="Short notes and goals about the project..." maxlength="500"></textarea>
                     <div class="form-text">
-                        <span>İsteğe bağlı</span>
+                        <span>Optional</span>
                         <span class="char-counter">0 / 500</span>
                     </div>
                 </div>
 
                 <div class="form-actions" style="justify-content: flex-end;">
-                    <button type="button" class="btn btn-secondary" data-modal-close>Vazgeç</button>
-                    <button type="submit" class="btn btn-primary">Projeyi Kaydet</button>
+                    <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Project</button>
                 </div>
             </form>
         </div>
