@@ -985,7 +985,13 @@ a:hover {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 0.6rem;
+}
+
+.task-card > * {
+    width: auto;
+    max-width: 100%;
 }
 
 .task-card:hover {
@@ -1035,6 +1041,8 @@ a:hover {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    display: inline-block;
+    width: auto;
 }
 
 .task-title {
