@@ -1700,8 +1700,9 @@ textarea.form-control {
     background: #1e293b;
     border: 1px solid rgba(255,255,255,0.08);
     border-radius: 12px;
-    overflow: visible;
+    overflow: hidden;
     padding: 3px;
+}
 
 .cal-grid {
     display: grid;
@@ -1810,7 +1811,32 @@ textarea.form-control {
 }
 
 
-/* Calendar day panel scoped fixes */
-.cal-task-title { color: #e8ecf5; }
-.cal-task-item .task-project-tag,
-.cal-task-item .badge { align-self: flex-start; }
+/* ── Calendar day panel ── */
+.day-panel {
+    background: #111c33;
+    border: 1px solid #26334f;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+.day-panel .cal-task-item {`n    display: flex;`n    flex-direction: column;`n    gap: 5px;`n    background: #1a2740;`n    border: 1px solid #26334f;`n    border-left: 3px solid #3b82f6;`n    border-radius: 8px;`n    padding: 14px;`n    margin-bottom: 10px;`n    text-decoration: none;`n    transition: background 0.15s;`n}
+.day-panel .cal-task-item:hover { background: #1e2f4d; }
+.day-panel .cal-task-item.status-doing { border-left-color: #e67e22; }
+.day-panel .cal-task-item.status-done  { border-left-color: #10b981; }
+.day-panel .cal-task-title {
+    display: block;
+    color: #e8ecf5;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 4px 0;
+}
+.day-panel .task-project-tag,
+.day-panel .badge {
+    display: inline-block;
+    width: auto;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}

@@ -546,42 +546,26 @@ function initPomodoro() {
 }
 
 function initCalendar() {
-    const box = document.getElementById('planifyCalendar');
+    var box = document.getElementById('planifyCalendar');
     if (!box) return;
-    const params = new URLSearchParams(window.location.search);
-    const activeDue = params.get('due') || '';
-    fetch('calendar.php')
-        .then(function(r) { return r.json(); })
-        .then(function(events) {
-            for (var i = 0; i < 7; i++) {
-                var d = new Date();
-                d.setDate(d.getDate() + i);
-                var key = d.toLocaleDateString('sv-SE');
-                var count = events.filter(function(e) { return e.start === key; }).length;
-                var cell = document.createElement('div');
-                var cls = 'week-day';
-                if (count) cls += ' has-task';
-                if (i === 0) cls += ' is-today';
-                if (key === activeDue) cls += ' is-active';
-                cell.className = cls;
-                cell.dataset.date = key;
-                cell.style.cursor = 'pointer';
-                cell.innerHTML =
-                    d.toLocaleDateString('en-US', { weekday: 'short' }) + '<br>' +
-                    d.getDate() + '<br>' +
-                    '<span class="week-dots">' + '\u25CF'.repeat(Math.min(count, 3)) + '</span>';
-                cell.addEventListener('click', function() {
-                    var p = new URLSearchParams(window.location.search);
-                    if (p.get('due') === this.dataset.date) {
-                        p.delete('due');
-                    } else {
-                        p.set('due', this.dataset.date);
-                    }
-                    window.location.search = p.toString();
-                });
-                box.appendChild(cell);
+
+    var cells = box.querySelectorAll('.week-day');
+
+    cells.forEach(function(cell) {
+        cell.addEventListener('click', function() {
+            var date = cell.dataset.date;
+            var isActive = cell.classList.contains('is-active');
+            cells.forEach(function(c) { c.classList.remove('is-active'); });
+            var p = new URLSearchParams(window.location.search);
+            if (!isActive) {
+                cell.classList.add('is-active');
+                p.set('due', date);
+            } else {
+                p.delete('due');
             }
+            window.location.search = p.toString();
         });
+    });
 }
 
 if (document.getElementById('planifyCalendar')) initCalendar();
