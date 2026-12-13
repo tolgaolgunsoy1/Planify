@@ -1166,15 +1166,14 @@ a:hover {
 }
 .task-meta {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
     font-size: 0.8rem;
     color: rgba(255,255,255,0.5);
     padding-top: 0.5rem;
     border-top: 1px dashed rgba(255,255,255,0.08);
     margin-top: 0.2rem;
-    flex-wrap: wrap;
-    gap: 0.5rem;
 }
 
 .task-due-date {
@@ -1182,8 +1181,7 @@ a:hover {
     align-items: center;
     gap: 0.5rem;
     flex-wrap: wrap;
-    flex: 1;
-    min-width: 200px;
+    width: 100%;
 }
 
 .task-actions {
@@ -1196,6 +1194,7 @@ a:hover {
     display: flex;
     gap: 0.35rem;
     flex-wrap: wrap;
+    width: 100%;
 }
 
 .empty-state {
