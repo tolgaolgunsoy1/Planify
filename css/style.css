@@ -853,6 +853,14 @@ a:hover {
     background-color: transparent;
     color: #f87171;
     border: 1px solid #ef4444;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .badge-todo {
@@ -925,14 +933,17 @@ a:hover {
     display: flex;
     gap: 1.25rem;
     align-items: flex-start;
+    overflow-x: auto;
+    padding-bottom: 1rem;
 }
 
 .board-column {
-    flex: 1;
-    min-width: 0;
+    flex: 0 0 460px;
+    min-width: 460px;
+    max-width: 460px;
     background-color: #1e293b;
     border-radius: 12px;
-    padding: 1rem;
+    padding: 20px;
     border-top: none;
     display: flex;
     flex-direction: column;
@@ -956,7 +967,7 @@ a:hover {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 1rem;
+    font-size: 19px;
     font-weight: 700;
     color: #ffffff;
 }
@@ -964,9 +975,13 @@ a:hover {
 .column-count {
     background-color: #e0e7ff;
     color: #3730a3;
-    padding: 0.15rem 0.55rem;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 12px;
-    font-size: 0.8rem;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -980,7 +995,7 @@ a:hover {
 .task-card {
     background-color: #1e293b;
     border-radius: 8px;
-    padding: 1rem;
+    padding: 18px 14px 16px 20px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255,255,255,0.08);
     border-left: 4px solid #3b82f6;
@@ -1032,19 +1047,64 @@ a:hover {
     font-weight: 700;
 }
 
+.task-quick-move .btn {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: transform 150ms ease;
+}
+
+.task-quick-move .btn:hover {
+    transform: scale(1.05);
+}
+
+.task-quick-move form {
+    display: inline-block;
+}
+
+.task-quick-move button[value="doing"] {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+}
+
+.task-quick-move button[value="done"] {
+    background-color: #047857;
+    color: #ffffff;
+    border: none;
+}
+
 .task-card-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.5rem;
+    width: 100%;
+}
+
+.task-card-header .task-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.task-card-header .btn-icon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .task-project-tag {
-    font-size: 0.75rem;
+    font-size: 13px;
     font-weight: 600;
     color: #93c5fd;
     background-color: rgba(37,99,235,0.2);
-    padding: 0.15rem 0.45rem;
+    padding: 5px 10px;
     border-radius: 4px;
     max-width: fit-content !important;
     white-space: nowrap;
@@ -1055,15 +1115,15 @@ a:hover {
 }
 
 .task-title {
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: 17px;
+    font-weight: 700;
     color: #ffffff;
     line-height: 1.4;
 }
 
 .task-description {
-    font-size: 0.85rem;
-    color: #a8b3c5;
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
     line-height: 1.5;
     word-break: break-word;
 }
@@ -1166,22 +1226,28 @@ a:hover {
 }
 .task-meta {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-    font-size: 0.8rem;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
     color: rgba(255,255,255,0.5);
     padding-top: 0.5rem;
     border-top: 1px dashed rgba(255,255,255,0.08);
     margin-top: 0.2rem;
+    white-space: nowrap;
+    width: 100%;
 }
 
 .task-due-date {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    width: 100%;
+    gap: 4px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+.task-due-date svg {
+    flex-shrink: 0;
 }
 
 .task-actions {
@@ -1192,9 +1258,9 @@ a:hover {
 
 .task-quick-move {
     display: flex;
-    gap: 0.35rem;
-    flex-wrap: wrap;
-    width: 100%;
+    gap: 5px;
+    flex-wrap: nowrap;
+    margin-left: auto;
 }
 
 .empty-state {
