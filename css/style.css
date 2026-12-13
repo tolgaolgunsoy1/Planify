@@ -1442,7 +1442,7 @@ textarea.form-control {
 }
 
 .rules {
-    list-style: none;
+    list-style: none !important;
     padding: 0;
     margin: 8px 0 0;
     display: grid;
@@ -1453,16 +1453,21 @@ textarea.form-control {
 
 .rules li {
     color: #94a3b8;
-    padding: 2px 0 2px 18px;
+    padding: 2px 0;
     position: relative;
     transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .rules li::before {
-    content: "◆";
-    position: absolute;
-    left: 5px;
-    font-size: 0.6rem;
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #94a3b8;
+    flex: none;
 }
 
 .rules li.valid {
@@ -1472,7 +1477,10 @@ textarea.form-control {
 
 .rules li.valid::before {
     content: "✓";
-    left: 4px;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: transparent;
     font-size: 0.85rem;
 }
 
