@@ -203,9 +203,9 @@ require_once __DIR__ . '/includes/header.php';
             <?php else: ?>
                 <?php foreach ($day_tasks as $t): ?>
                     <a href="<?= APP_URL ?>task_edit.php?id=<?= $t['id'] ?>" class="cal-task-item status-<?= $t['status'] ?>">
-                        <span class="task-project-tag" style="display:inline-block;width:auto;"><?= sanitize($t['project_title']) ?></span>
+                        <span class="task-project-tag"><?= sanitize($t['project_title']) ?></span>
                         <span class="cal-task-title"><?= sanitize($t['title']) ?></span>
-                        <span class="badge badge-<?= $t['status'] === 'to_do' ? 'todo' : $t['status'] ?> badge-sm" style="display:inline-block;width:auto;align-self:flex-start;">
+                        <span class="badge badge-<?= $t['status'] === 'to_do' ? 'todo' : $t['status'] ?> badge-sm">
                             <?= $t['status'] === 'to_do' ? 'To Do' : ucfirst($t['status']) ?>
                         </span>
                     </a>

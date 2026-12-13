@@ -1808,3 +1808,9 @@ textarea.form-control {
     .cal-layout { grid-template-columns: 1fr; }
     .cal-cell { min-height: 60px; }
 }
+
+
+/* Calendar day panel scoped fixes */
+.cal-task-title { color: #e8ecf5; }
+.cal-task-item .task-project-tag,
+.cal-task-item .badge { align-self: flex-start; }
