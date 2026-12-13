@@ -991,9 +991,10 @@ a:hover {
     gap: 0.6rem;
 }
 
-.task-card > * {
-    width: auto !important;
-    max-width: 100%;
+.task-card-header,
+.task-meta,
+.task-pomodoro {
+    width: 100% !important;
 }
 
 .task-card .badge,
