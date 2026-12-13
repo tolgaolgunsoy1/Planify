@@ -1459,9 +1459,10 @@ textarea.form-control {
 }
 
 .rules li::before {
-    content: "�";
-
+    content: "◆";
+    position: absolute;
     left: 5px;
+    font-size: 0.6rem;
 }
 
 .rules li.valid {
@@ -1470,8 +1471,9 @@ textarea.form-control {
 }
 
 .rules li.valid::before {
-
-
+    content: "✓";
+    left: 4px;
+    font-size: 0.85rem;
 }
 
 .modal-overlay {
