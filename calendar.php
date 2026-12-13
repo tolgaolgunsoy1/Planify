@@ -180,7 +180,7 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Day panel -->
-    <div class="cal-panel">
+    <div class="cal-panel day-panel">
         <?php if ($selected_day !== ''): ?>
             <?php
                 $sd      = new DateTime($selected_day);

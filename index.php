@@ -105,6 +105,49 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 
+<?php
+// Week strip data — fetch due dates for next 7 days
+$strip_today = new DateTime();
+$strip_end   = (new DateTime())->modify('+6 days');
+$strip_start_str = $strip_today->format('Y-m-d');
+$strip_end_str   = $strip_end->format('Y-m-d');
+
+if ($is_admin) {
+    $stripStmt = $pdo->prepare("SELECT due_date, COUNT(*) as cnt FROM tasks WHERE due_date BETWEEN :s AND :e GROUP BY due_date");
+    $stripStmt->execute([':s' => $strip_start_str, ':e' => $strip_end_str]);
+} else {
+    $stripStmt = $pdo->prepare("SELECT t.due_date, COUNT(*) as cnt FROM tasks t JOIN projects p ON t.project_id = p.id WHERE p.user_id = :uid AND t.due_date BETWEEN :s AND :e GROUP BY t.due_date");
+    $stripStmt->execute([':uid' => $user_id, ':s' => $strip_start_str, ':e' => $strip_end_str]);
+}
+$strip_counts = [];
+foreach ($stripStmt->fetchAll() as $r) {
+    $strip_counts[$r['due_date']] = (int)$r['cnt'];
+}
+$today_str = date('Y-m-d');
+?>
+<div class="card-panel" style="padding:0.75rem 1rem; margin-bottom:1.5rem;">
+    <div id="planifyCalendar" class="week-grid">
+        <?php
+        $day_names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        for ($i = 0; $i < 7; $i++):
+            $d   = new DateTime();
+            $d->modify("+{$i} days");
+            $key = $d->format('Y-m-d');
+            $cnt = $strip_counts[$key] ?? 0;
+            $cls = 'week-day';
+            if ($cnt)              $cls .= ' has-task';
+            if ($i === 0)          $cls .= ' is-today';
+            if ($key === $selected_due) $cls .= ' is-active';
+        ?>
+            <div class="<?= $cls ?>" data-date="<?= $key ?>" style="cursor:pointer;">
+                <?= $day_names[(int)$d->format('w')] ?><br>
+                <?= $d->format('j') ?><br>
+                <span class="week-dots"><?= $cnt > 0 ? str_repeat('●', min($cnt, 3)) : '' ?></span>
+            </div>
+        <?php endfor; ?>
+    </div>
+</div>
+
 <div class="filter-bar">
     <form action="<?php echo APP_URL; ?>index.php" method="GET" class="filter-form" id="projectFilterForm">
         <label for="projectFilterSelect" class="filter-label">
@@ -120,20 +163,21 @@ require_once __DIR__ . '/includes/header.php';
                 </option>
             <?php endforeach; ?>
         </select>
-        <?php if ($selected_project_id > 0): ?>
-            <a href="<?php echo APP_URL; ?>index.php" class="btn btn-secondary btn-sm">Clear Filter</a>
-        <?php elseif ($selected_due !== ''): ?>
-            <a href="<?php echo APP_URL; ?>index.php" class="btn btn-secondary btn-sm">Clear Filter</a>
+        <?php if ($selected_project_id > 0 || $selected_due !== ''): ?>
+            <a href="<?php echo APP_URL; ?>index.php" class="btn btn-secondary btn-sm" id="clearFilterBtn">Clear Filter</a>
+        <?php endif; ?>
+        <?php if ($selected_due !== ''): ?>
+            <?php
+                $due_ts = strtotime($selected_due);
+                $due_label = date('j M', $due_ts);
+            ?>
+            <a href="<?php echo APP_URL; ?>index.php?open=task&due_date=<?php echo urlencode($selected_due); ?><?php echo $selected_project_id > 0 ? '&project_id='.$selected_project_id : ''; ?>" class="btn btn-primary btn-sm" id="addTaskForDayBtn">+ Add task for <?php echo $due_label; ?></a>
         <?php endif; ?>
     </form>
 
     <div style="font-size: 0.85rem; color: rgba(255,255,255,0.85);">
         Showing <strong><?php echo count($all_tasks); ?></strong> tasks
     </div>
-</div>
-
-<div class="card-panel" style="padding:0.75rem 1rem; margin-bottom:1.5rem;">
-    <div id="planifyCalendar" class="week-grid"></div>
 </div>
 
 <?php if (empty($user_projects)): ?>
@@ -303,7 +347,7 @@ require_once __DIR__ . '/includes/header.php';
 
                     <div class="form-group">
                         <label for="newTaskDue" class="form-label">Due Date</label>
-                        <input type="date" id="newTaskDue" name="due_date" class="form-control">
+                        <input type="date" id="newTaskDue" name="due_date" class="form-control" value="<?php echo htmlspecialchars($_GET['due_date'] ?? ''); ?>">
                         <div class="form-error js-error-due"></div>
                     </div>
 

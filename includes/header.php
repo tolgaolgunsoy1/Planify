@@ -41,6 +41,9 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
             <a href="<?php echo APP_URL; ?>projects.php" class="sidebar-link <?php echo $current_page == 'projects' ? 'active' : ''; ?>" title="Projects">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
             </a>
+            <a href="<?php echo APP_URL; ?>calendar.php" class="sidebar-link <?php echo $current_page == 'calendar' ? 'active' : ''; ?>" title="Calendar">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </a>
             <?php if (isAdmin()): ?>
             <a href="<?php echo APP_URL; ?>admin.php" class="sidebar-link <?php echo $current_page == 'admin' ? 'active' : ''; ?>" title="Admin">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
@@ -110,6 +113,10 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <a href="<?php echo APP_URL; ?>projects.php" class="drawer-link <?php echo $current_page == 'projects' ? 'active' : ''; ?>">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
                     Projects
+                </a>
+                <a href="<?php echo APP_URL; ?>calendar.php" class="drawer-link <?php echo $current_page == 'calendar' ? 'active' : ''; ?>">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    Calendar
                 </a>
                 <?php if (isAdmin()): ?>
                 <a href="<?php echo APP_URL; ?>admin.php" class="drawer-link <?php echo $current_page == 'admin' ? 'active' : ''; ?>">
