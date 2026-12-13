@@ -1173,12 +1173,17 @@ a:hover {
     padding-top: 0.5rem;
     border-top: 1px dashed rgba(255,255,255,0.08);
     margin-top: 0.2rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
 }
 
 .task-due-date {
     display: flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 200px;
 }
 
 .task-actions {
@@ -1189,7 +1194,8 @@ a:hover {
 
 .task-quick-move {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.35rem;
+    flex-wrap: wrap;
 }
 
 .empty-state {
