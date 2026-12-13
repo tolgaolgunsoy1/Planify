@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        $hasTime = $pdo->query("SHOW COLUMNS FROM tasks LIKE 'due_time'")->rowCount() > 0;
+        $hasTime = true;
     } catch (Exception $e) {
         $hasTime = false;
     }

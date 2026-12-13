@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        $hasTime = $pdo->query("SHOW COLUMNS FROM tasks LIKE 'due_time'")->rowCount() > 0;
+        $hasTime = true;
         if ($hasTime) {
             $upStmt = $pdo->prepare("UPDATE tasks SET project_id=:project_id, title=:title, description=:description, status=:status, due_date=:due_date, due_time=:due_time WHERE id=:id");
             $result = $upStmt->execute([':project_id'=>$project_id,':title'=>$title,':description'=>$description,':status'=>$status,':due_date'=>$due_date,':due_time'=>$due_time,':id'=>$task_id]);

@@ -125,31 +125,29 @@ Update database info in `config.php` with InfinityFree details (see example abov
 ```
 Planify/
 ├── css/
-│   └── style.css          # All custom CSS styles
+│   └── style.css
 ├── images/
-│   └── default-avatar.svg # Default profile image
+│   └── default-avatar.svg
 ├── includes/
-│   ├── header.php         # Common header (nav, logo)
-│   ├── footer.php         # Common footer
-│   ├── middleware.php     # Session check helper
-│   └── image_upload.php   # File upload helper
+│   ├── header.php
+│   └── footer.php
 ├── js/
-│   └── app.js             # Vanilla JavaScript (modal, validation, counter)
+│   └── app.js
 ├── sql/
-│   └── schema.sql         # Database schema and sample data
-├── uploads/               # Uploaded profile images
-├── config.php             # Database connection and settings
-├── index.php              # Kanban task board (main page)
-├── login.php              # Login page
-├── register.php           # Registration page
-├── logout.php             # Logout process
-├── projects.php           # Project list and creation
-├── project_edit.php       # Project edit and delete
-├── task_add.php           # Task creation (POST handler)
-├── task_edit.php          # Task edit and delete
-├── task_status.php        # Task status update (POST handler)
-├── profile.php            # Profile and image upload
-└── admin.php              # Admin panel
+│   └── schema.sql
+├── uploads/
+├── config.php
+├── index.php
+├── login.php
+├── register.php
+├── logout.php
+├── projects.php
+├── project_edit.php
+├── task_add.php
+├── task_edit.php
+├── task_status.php
+├── profile.php
+└── admin.php
 ```
 
 ---

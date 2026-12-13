@@ -135,8 +135,8 @@ require_once __DIR__ . '/includes/header.php';
             : APP_URL . 'images/default-avatar.svg';
         ?>
         <img src="<?php echo $avatarSrc; ?>" alt="Profile Picture" id="avatarPreview" class="avatar-large" onerror="this.src='<?php echo APP_URL; ?>images/default-avatar.svg'">
-        <h3 style="color: #1f3864; margin-bottom: 0.25rem;"><?php echo sanitize($user['username']); ?></h3>
-        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.75rem;"><?php echo sanitize($user['email']); ?></p>
+        <h3 style="color: #ffffff; margin-bottom: 0.25rem;"><?php echo sanitize($user['username']); ?></h3>
+        <p style="font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 0.75rem;"><?php echo sanitize($user['email']); ?></p>
         <span class="badge badge-<?php echo $user['role'] === 'admin' ? 'admin' : 'member'; ?>">
             <?php echo ucfirst($user['role']); ?>
         </span>

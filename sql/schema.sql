@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     description TEXT NULL,
     status ENUM('to_do', 'doing', 'done') DEFAULT 'to_do',
     due_date DATE NULL,
+    due_time TIME NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
