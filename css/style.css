@@ -805,7 +805,7 @@ a:hover {
 }
 
 .badge {
-    display: inline-flex;
+    display: inline-flex !important;
     align-items: center;
     justify-content: center;
     padding: 5px 8px 7px;
@@ -816,6 +816,8 @@ a:hover {
     letter-spacing: 0.5px;
     line-height: 1;
     vertical-align: middle;
+    width: auto !important;
+    max-width: fit-content !important;
 }
 
 .badge-sm {
@@ -983,15 +985,21 @@ a:hover {
     border: 1px solid rgba(255,255,255,0.08);
     border-left: 4px solid #3b82f6;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
     gap: 0.6rem;
 }
 
 .task-card > * {
-    width: auto;
+    width: auto !important;
     max-width: 100%;
+}
+
+.task-card .badge,
+.task-card .task-project-tag {
+    width: auto !important;
+    display: inline-block !important;
 }
 
 .task-card:hover {
@@ -1037,12 +1045,12 @@ a:hover {
     background-color: rgba(37,99,235,0.2);
     padding: 0.15rem 0.45rem;
     border-radius: 4px;
-    max-width: 140px;
+    max-width: fit-content !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    display: inline-block;
-    width: auto;
+    display: inline-block !important;
+    width: auto !important;
 }
 
 .task-title {
