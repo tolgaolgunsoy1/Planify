@@ -1736,6 +1736,15 @@ textarea.form-control {
     background: #0f172a;
 }
 
+/* İlk satır üst köşeleri */
+.cal-header-cell:first-child {
+    border-top-left-radius: 9px;
+}
+
+.cal-header-cell:nth-child(7) {
+    border-top-right-radius: 9px;
+}
+
 .cal-cell {
     min-height: 90px;
     padding: 0.5rem;
@@ -1751,6 +1760,15 @@ textarea.form-control {
 
 .cal-cell:hover { background: rgba(255,255,255,0.04); border: 1px solid #2563eb; cursor: pointer; }
 .cal-cell:nth-child(7n) { border-right: none; }
+
+/* Son satır alt köşeleri - 35 veya 42 hücre için */
+.cal-grid .cal-cell:nth-last-child(-n+7):nth-child(7n-6) {
+    border-bottom-left-radius: 9px;
+}
+
+.cal-grid .cal-cell:nth-last-child(-n+7):nth-child(7n) {
+    border-bottom-right-radius: 9px;
+}
 
 .cal-cell--out { opacity: 0.35; }
 
@@ -1771,7 +1789,14 @@ textarea.form-control {
     color: #fff;
 }
 
-.cal-cell--selected { background: rgba(37,99,235,0.15); outline: 2px solid #3b82f6; outline-offset: -2px; position: relative; z-index: 2; border-radius: 4px; }
+.cal-cell--selected { 
+    background: rgba(37,99,235,0.15); 
+    outline: 2px solid #3b82f6; 
+    outline-offset: -2px; 
+    position: relative; 
+    z-index: 2; 
+    border-radius: 4px !important; 
+}
 .cal-cell--selected .cal-day-num { color: #93c5fd; }
 
 .cal-task-badge {
