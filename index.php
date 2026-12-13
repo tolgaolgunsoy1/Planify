@@ -17,6 +17,7 @@ if ($is_admin) {
 $user_projects = $projStmt->fetchAll();
 
 $selected_project_id = isset($_GET['project_id']) && is_numeric($_GET['project_id']) ? (int)$_GET['project_id'] : 0;
+$selected_due = isset($_GET['due']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['due']) ? $_GET['due'] : '';
 
 $sql = "
     SELECT t.*, p.title as project_title, p.user_id as project_owner_id, u.username as project_owner
@@ -35,6 +36,11 @@ if (!$is_admin) {
 if ($selected_project_id > 0) {
     $sql .= " AND t.project_id = :project_id";
     $params[':project_id'] = $selected_project_id;
+}
+
+if ($selected_due !== '') {
+    $sql .= " AND t.due_date = :due_date";
+    $params[':due_date'] = $selected_due;
 }
 
 $sql .= " ORDER BY (t.due_date IS NULL), t.due_date ASC, t.created_at DESC";
@@ -116,12 +122,18 @@ require_once __DIR__ . '/includes/header.php';
         </select>
         <?php if ($selected_project_id > 0): ?>
             <a href="<?php echo APP_URL; ?>index.php" class="btn btn-secondary btn-sm">Clear Filter</a>
+        <?php elseif ($selected_due !== ''): ?>
+            <a href="<?php echo APP_URL; ?>index.php" class="btn btn-secondary btn-sm">Clear Filter</a>
         <?php endif; ?>
     </form>
 
     <div style="font-size: 0.85rem; color: rgba(255,255,255,0.85);">
         Showing <strong><?php echo count($all_tasks); ?></strong> tasks
     </div>
+</div>
+
+<div class="card-panel" style="padding:0.75rem 1rem; margin-bottom:1.5rem;">
+    <div id="planifyCalendar" class="week-grid"></div>
 </div>
 
 <?php if (empty($user_projects)): ?>
@@ -159,7 +171,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="board-column col-todo tab-active">
         <div class="column-header">
             <div class="column-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
                 To Do
             </div>
             <span class="column-count"><?php echo count($columns['to_do']); ?></span>
@@ -179,7 +191,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="board-column col-doing">
         <div class="column-header">
             <div class="column-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                 Doing
             </div>
             <span class="column-count"><?php echo count($columns['doing']); ?></span>
@@ -199,7 +211,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="board-column col-done">
         <div class="column-header">
             <div class="column-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                 Done
             </div>
             <span class="column-count"><?php echo count($columns['done']); ?></span>
@@ -336,6 +348,23 @@ function renderTaskCard($task) {
             <p class="task-description"><?php echo nl2br(sanitize($task['description'])); ?></p>
         <?php endif; ?>
 
+        <div class="task-pomodoro" data-task-id="<?php echo $task['id']; ?>" data-spent="<?php echo (int)($task['spent_seconds'] ?? 0); ?>">
+            <span class="pomo-total">Total: <?php
+                $s = (int)($task['spent_seconds'] ?? 0);
+                echo $s >= 3600 ? floor($s/3600).'h '.str_pad(floor(($s%3600)/60),2,'0',STR_PAD_LEFT).'m' : floor($s/60).'m';
+            ?></span>
+            <div class="pomo-controls">
+                <select class="pomo-len">
+                    <option value="5">5 dk</option>
+                    <option value="15">15 dk</option>
+                    <option value="25" selected>25 dk</option>
+                    <option value="50">50 dk</option>
+                </select>
+                <span class="pomo-display">25:00</span>
+                <button class="pomo-btn pomo-start" type="button" title="Start">&#9654;</button>
+            </div>
+        </div>
+
         <div class="task-meta">
             <div class="task-due-date">
                 <?php if (!empty($task['due_date'])): ?>
@@ -363,7 +392,7 @@ function renderTaskCard($task) {
                         <input type="hidden" name="id" value="<?php echo $task['id']; ?>">
                         <input type="hidden" name="status" value="doing">
                         <input type="hidden" name="redirect_to" value="<?php echo $currentUri; ?>">
-                        <button type="submit" class="btn btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; background:#f97316; color:#fff; border:none; border-radius:4px;" title="Move to Doing">Doing</button>
+                        <button type="submit" class="btn btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; background:#2563eb; color:#fff; border:none; border-radius:4px;" title="Move to Doing">Doing</button>
                     </form>
                 <?php endif; ?>
                 <?php if ($status !== 'done'): ?>
@@ -371,7 +400,7 @@ function renderTaskCard($task) {
                         <input type="hidden" name="id" value="<?php echo $task['id']; ?>">
                         <input type="hidden" name="status" value="done">
                         <input type="hidden" name="redirect_to" value="<?php echo $currentUri; ?>">
-                        <button type="submit" class="btn btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; background:#10b981; color:#fff; border:none; border-radius:4px;" title="Mark Complete">Done &rarr;</button>
+                        <button type="submit" class="btn btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; background:#047857; color:#fff; border:none; border-radius:4px;" title="Mark Complete">Done &rarr;</button>
                     </form>
                 <?php endif; ?>
             </div>

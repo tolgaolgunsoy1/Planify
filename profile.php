@@ -135,12 +135,15 @@ require_once __DIR__ . '/includes/header.php';
             : APP_URL . 'images/default-avatar.svg';
         ?>
         <img src="<?php echo $avatarSrc; ?>" alt="Profile Picture" id="avatarPreview" class="avatar-large" onerror="this.src='<?php echo APP_URL; ?>images/default-avatar.svg'">
+        <label for="profile_image" style="display:inline-block; margin-top:0.75rem; margin-bottom:1rem; cursor:pointer;">
+            <span class="btn btn-secondary btn-sm">Change Photo</span>
+        </label>
         <h3 style="color: #ffffff; margin-bottom: 0.25rem;"><?php echo sanitize($user['username']); ?></h3>
         <p style="font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 0.75rem;"><?php echo sanitize($user['email']); ?></p>
         <span class="badge badge-<?php echo $user['role'] === 'admin' ? 'admin' : 'member'; ?>">
             <?php echo ucfirst($user['role']); ?>
         </span>
-        <div style="margin-top: 1.25rem; font-size: 0.8rem; color: #94a3b8; text-align: left; border-top: 1px solid #f1f5f9; padding-top: 0.75rem;">
+        <div style="margin-top: 1.25rem; font-size: 0.8rem; color: #94a3b8; text-align: left; border-top: 1px solid #334155; padding-top: 0.75rem;">
             <div><strong>Registered:</strong> <?php echo date('d.m.Y H:i', strtotime($user['created_at'])); ?></div>
         </div>
     </div>
@@ -149,7 +152,7 @@ require_once __DIR__ . '/includes/header.php';
         <form action="<?php echo APP_URL; ?>profile.php" method="POST" enctype="multipart/form-data" class="js-validate-profile">
             <div class="form-group">
                 <label class="form-label">Username</label>
-                <input type="text" class="form-control" value="<?php echo sanitize($user['username']); ?>" disabled>
+                <input type="text" class="form-control" value="<?php echo sanitize($user['username']); ?>" readonly style="opacity:0.5; cursor:not-allowed;">
                 <div class="form-text">Username cannot be changed.</div>
             </div>
 
@@ -159,11 +162,9 @@ require_once __DIR__ . '/includes/header.php';
                        value="<?php echo sanitize($user['email']); ?>" required>
             </div>
 
-            <div class="form-group">
-                <label for="profile_image" class="form-label">Upload Profile Picture (Max 1 MB)</label>
-                <input type="file" id="profile_image" name="profile_image" class="form-control"
+            <div class="form-group" style="display:none;">
+                <input type="file" id="profile_image" name="profile_image"
                        accept="image/jpeg,image/png,image/webp,image/gif">
-                <div class="form-text">Allowed formats: JPG, PNG, WEBP, GIF. Max size: 1 MB.</div>
                 <div class="form-error js-error-file"></div>
             </div>
             <?php if (!empty($user['profile_image'])): ?>
@@ -175,7 +176,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <?php endif; ?>
 
-            <div class="form-group" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px dashed #e2e8f0;">
+            <div class="form-group" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #334155;">
                 <label for="new_password" class="form-label">New Password (leave blank to keep current)</label>
                 <input type="password" id="new_password" name="new_password" class="form-control" minlength="12">
                 <div class="form-text">At least 12 characters, with uppercase, lowercase, and a special character.</div>

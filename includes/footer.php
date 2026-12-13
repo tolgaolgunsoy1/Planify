@@ -1,6 +1,6 @@
 <?php
 ?>
-            </div>
+            </div><!-- /container -->
         </main>
 
         <?php if (!isLoggedIn()): ?>
@@ -14,6 +14,8 @@
     </div><!-- /main-content -->
 </div><!-- /app-layout -->
 
+    <?php if (isset($page_title) && $page_title === 'Task Board'): ?>
+    <?php endif; ?>
     <script src="<?php echo APP_URL; ?>js/app.js"></script>
     <?php if (isset($extra_js) && is_array($extra_js)): ?>
         <?php foreach ($extra_js as $js): ?>

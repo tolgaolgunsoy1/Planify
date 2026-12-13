@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     status ENUM('to_do', 'doing', 'done') DEFAULT 'to_do',
     due_date DATE NULL,
     due_time TIME NULL,
+    spent_seconds INTEGER NOT NULL DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
@@ -42,3 +43,6 @@ CREATE INDEX idx_projects_user ON projects(user_id);
 CREATE INDEX idx_tasks_project ON tasks(project_id);
 CREATE INDEX idx_tasks_status ON tasks(status);
 CREATE INDEX idx_tasks_due_date ON tasks(due_date);
+
+-- Run this on existing databases to add the spent_seconds column:
+-- ALTER TABLE tasks ADD COLUMN spent_seconds INTEGER NOT NULL DEFAULT 0;

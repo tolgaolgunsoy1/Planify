@@ -227,6 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initFormValidation();
     initQuickFilter();
     initSidebarAdd();
+    initPomodoro();
 });
 
 function initMobileNav() {
@@ -450,6 +451,140 @@ function initQuickFilter() {
         });
     }
 }
+
+function initPomodoro() {
+    const fmt = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+    document.querySelectorAll('.task-pomodoro').forEach(box => {
+        const taskId  = box.dataset.taskId;
+        const totalEl = box.querySelector('.pomo-total');
+        const len     = box.querySelector('.pomo-len');
+        len.style.setProperty('display', 'none', 'important');
+        const time    = box.querySelector('.pomo-display');
+        const play    = box.querySelector('.pomo-start');
+        let left = parseInt(len.value) * 60, timer = null;
+
+        const menu = document.createElement('div');
+        menu.className = 'pomo-menu';
+        menu.hidden = true;
+
+        const stop = (save) => {
+            clearInterval(timer); timer = null;
+            play.innerHTML = '&#9654;';
+            if (save && left < parseInt(len.value) * 60) {
+                const elapsed = parseInt(len.value) * 60 - left;
+                fetch('task_time.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ task_id: parseInt(taskId), seconds: elapsed })
+                }).then(() => {
+                    const prev = parseInt(box.dataset.spent) || 0;
+                    const next = prev + elapsed;
+                    box.dataset.spent = next;
+                    const m = Math.floor(next / 60);
+                    totalEl.textContent = 'Total: ' + (next >= 3600
+                        ? Math.floor(next/3600) + 'h ' + String(Math.floor((next%3600)/60)).padStart(2,'0') + 'm'
+                        : m + 'm');
+                });
+            }
+        };
+
+        const setMinutes = m => {
+            stop(false);
+            len.value = m;
+            left = m * 60;
+            box.dataset.minutes = m;
+            time.textContent = fmt(left);
+            menu.querySelectorAll('button').forEach(b =>
+                b.classList.toggle('active', Number(b.dataset.m) === m));
+            menu.hidden = true;
+        };
+
+        [5, 15, 25, 50].forEach(m => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.dataset.m = m;
+            b.textContent = `${m} dk`;
+            b.classList.toggle('active', m === 25);
+            b.onclick = () => setMinutes(m);
+            menu.appendChild(b);
+        });
+
+        const custom = document.createElement('input');
+        custom.type = 'number'; custom.min = 1; custom.max = 180;
+        custom.placeholder = 'dk'; custom.className = 'pomo-custom';
+        custom.onkeydown = e => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            const m = parseInt(custom.value, 10);
+            if (m >= 1 && m <= 180) setMinutes(m);
+        };
+        menu.appendChild(custom);
+
+        const controls = box.querySelector('.pomo-controls');
+        controls.appendChild(menu);
+        box.dataset.minutes = parseInt(len.value);
+
+        time.style.cursor = 'pointer';
+        time.onclick = () => { if (!timer) menu.hidden = !menu.hidden; };
+        document.addEventListener('click', e => {
+            if (e.target !== time && !menu.contains(e.target)) menu.hidden = true;
+        });
+
+        play.addEventListener('click', () => {
+            if (timer) { stop(true); return; }
+            if (!left) left = box.dataset.minutes * 60;
+            menu.hidden = true;
+            const end = Date.now() + left * 1000;
+            play.textContent = '\u275A\u275A';
+            timer = setInterval(() => {
+                left = Math.max(0, Math.round((end - Date.now()) / 1000));
+                time.textContent = fmt(left);
+                if (!left) stop(true);
+            }, 250);
+        });
+    });
+}
+
+function initCalendar() {
+    const box = document.getElementById('planifyCalendar');
+    if (!box) return;
+    const params = new URLSearchParams(window.location.search);
+    const activeDue = params.get('due') || '';
+    fetch('calendar.php')
+        .then(function(r) { return r.json(); })
+        .then(function(events) {
+            for (var i = 0; i < 7; i++) {
+                var d = new Date();
+                d.setDate(d.getDate() + i);
+                var key = d.toLocaleDateString('sv-SE');
+                var count = events.filter(function(e) { return e.start === key; }).length;
+                var cell = document.createElement('div');
+                var cls = 'week-day';
+                if (count) cls += ' has-task';
+                if (i === 0) cls += ' is-today';
+                if (key === activeDue) cls += ' is-active';
+                cell.className = cls;
+                cell.dataset.date = key;
+                cell.style.cursor = 'pointer';
+                cell.innerHTML =
+                    d.toLocaleDateString('en-US', { weekday: 'short' }) + '<br>' +
+                    d.getDate() + '<br>' +
+                    '<span class="week-dots">' + '\u25CF'.repeat(Math.min(count, 3)) + '</span>';
+                cell.addEventListener('click', function() {
+                    var p = new URLSearchParams(window.location.search);
+                    if (p.get('due') === this.dataset.date) {
+                        p.delete('due');
+                    } else {
+                        p.set('due', this.dataset.date);
+                    }
+                    window.location.search = p.toString();
+                });
+                box.appendChild(cell);
+            }
+        });
+}
+
+if (document.getElementById('planifyCalendar')) initCalendar();
 
 function initSidebarAdd() {
     const btn = document.getElementById('sidebarAddBtn');
