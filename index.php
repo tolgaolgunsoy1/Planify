@@ -348,6 +348,7 @@ function renderTaskCard($task) {
             <p class="task-description"><?php echo nl2br(sanitize($task['description'])); ?></p>
         <?php endif; ?>
 
+        <?php if ($status === 'doing'): ?>
         <div class="task-pomodoro" data-task-id="<?php echo $task['id']; ?>" data-spent="<?php echo (int)($task['spent_seconds'] ?? 0); ?>">
             <span class="pomo-total">Total: <?php
                 $s = (int)($task['spent_seconds'] ?? 0);
@@ -364,6 +365,14 @@ function renderTaskCard($task) {
                 <button class="pomo-btn pomo-start" type="button" title="Start">&#9654;</button>
             </div>
         </div>
+        <?php elseif ($status === 'done'): ?>
+        <div class="task-pomodoro" style="justify-content:flex-start;">
+            <span class="pomo-total">Total: <?php
+                $s = (int)($task['spent_seconds'] ?? 0);
+                echo $s >= 3600 ? floor($s/3600).'h '.str_pad(floor(($s%3600)/60),2,'0',STR_PAD_LEFT).'m' : floor($s/60).'m';
+            ?></span>
+        </div>
+        <?php endif; ?>
 
         <div class="task-meta">
             <div class="task-due-date">
